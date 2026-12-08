@@ -1,21 +1,36 @@
-import { CalendarDays, Clock3, LoaderCircle, MapPin, RefreshCw, UserRound, UsersRound } from "lucide-react";
+import { CalendarDays, Clock3, MapPin, UserRound, UsersRound } from "lucide-react";
 import { dayLabel } from "../services/activityApi.js";
+import { LoadingState, RequestError } from "./ui.jsx";
 
+/** Rincian kegiatan (dipakai di dialog detail): ikon kecil + label + nilai. */
 export function ActivityFacts({ item, withClass }) {
-  return <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed">
-    {withClass && <p className="flex items-start gap-2"><UsersRound size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span className="break-words">Kelas: {item.className || "—"}</span></p>}
-    <p className="flex items-start gap-2"><UserRound size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span className="break-words">{withClass ? "Guru" : "Pembina"}: {item.teacherName || "—"}</span></p>
-    <p className="flex items-center gap-2"><CalendarDays size={14} aria-hidden="true" className="shrink-0" />{dayLabel(item.hari)}</p>
-    <p className="flex items-center gap-2"><Clock3 size={14} aria-hidden="true" className="shrink-0" />{item.start || "—"} – {item.end || "—"} WIB</p>
-    <p className="flex items-start gap-2"><MapPin size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span className="break-words">{item.location || "Lokasi belum ditentukan"}</span></p>
-    {!withClass && <p className="flex items-center gap-2"><UsersRound size={14} aria-hidden="true" />{item.members == null ? "—" : item.members.toLocaleString("id-ID")} anggota</p>}
-  </div>;
+  const rows = [
+    withClass && { Icon: UsersRound, label: "Kelas", value: item.className || "—" },
+    { Icon: UserRound, label: withClass ? "Guru" : "Pembina", value: item.teacherName || "—" },
+    { Icon: CalendarDays, label: "Hari", value: dayLabel(item.hari) },
+    { Icon: Clock3, label: "Waktu", value: `${item.start || "—"} – ${item.end || "—"} WIB`, numeric: true },
+    { Icon: MapPin, label: withClass ? "Ruangan" : "Lokasi", value: item.location || "Lokasi belum ditentukan" },
+    !withClass && { Icon: UsersRound, label: "Anggota", value: `${item.members == null ? "—" : item.members.toLocaleString("id-ID")} anggota`, numeric: true },
+  ].filter(Boolean);
+  return (
+    <dl className="divide-y divide-stone-100 rounded-lg border border-stone-200">
+      {rows.map(({ Icon, label, value, numeric }) => (
+        <div key={label} className="flex items-start gap-3 px-3 py-2.5">
+          <dt className="flex w-24 shrink-0 items-center gap-2 text-[13px] text-stone-500">
+            <Icon size={15} aria-hidden="true" className="shrink-0 text-stone-400" />
+            {label}
+          </dt>
+          <dd className={`min-w-0 break-words text-sm font-medium text-ink ${numeric ? "tabular-nums" : ""}`}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function ActivityLoading() {
-  return <p role="status" className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500"><LoaderCircle size={16} className="animate-spin" aria-hidden="true" />Memuat data...</p>;
+  return <LoadingState label="Memuat data..." />;
 }
 
 export function ActivityError({ message, onRetry }) {
-  return <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><p>{message}</p><button type="button" onClick={onRetry} className="mt-2 flex items-center gap-1 rounded p-1 font-semibold hover:bg-amber-100"><RefreshCw size={13} aria-hidden="true" />Coba lagi</button></div>;
+  return <RequestError message={message} onRetry={onRetry} />;
 }

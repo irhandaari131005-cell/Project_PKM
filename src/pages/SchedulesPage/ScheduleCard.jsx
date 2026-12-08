@@ -1,86 +1,49 @@
-import { ArrowUpRight, Pencil } from "lucide-react";
+import { DoorOpen, Eye, Pencil, UserRound, UsersRound } from "lucide-react";
 import { dayLabel } from "../../services/activityApi.js";
 
+/** Satu jadwal pelajaran dibaca seperti agenda: jam di kiri, pelajaran + guru/kelas/ruangan di kanan. */
 export default function ScheduleCard({ item, onDetail, onEdit }) {
   return (
-    <li className="group relative isolate">
-      {/* Aksen belakang berputar saat hover atau saat tombol mendapat fokus keyboard. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[24px] bg-[#0046bb] opacity-0 transition-[transform,opacity] duration-300 ease-out group-hover:rotate-3 group-hover:opacity-100 group-focus-within:rotate-3 group-focus-within:opacity-100 motion-reduce:transition-none"
-      />
-      <article
-        aria-label={`Jadwal ${item.title}`}
-        className="relative flex min-h-[240px] flex-col rounded-[24px] border border-slate-100 bg-white p-4 text-[#222222] shadow-[0_2px_5px_rgba(0,0,0,0.06)] transition-[box-shadow,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_7px_15px_rgba(0,0,0,0.12)] group-focus-within:-translate-y-0.5 group-focus-within:shadow-[0_7px_15px_rgba(0,0,0,0.12)] motion-reduce:transform-none motion-reduce:transition-none min-[380px]:p-5"
-      >
-        <h2 className="break-words text-[13px] font-semibold uppercase leading-snug text-[#003da6] min-[380px]:text-[14px]">
-          {item.title}
-        </h2>
-        <p className="mt-0.5 break-words text-[9px] leading-relaxed text-[#777777]">
-          Jadwal pelajaran · {item.className || "—"} · {dayLabel(item.hari)}
-        </p>
-
-        <dl className="mt-3 space-y-2.5">
-          <div>
-            <dt className="text-[10px] text-[#777777]">Guru</dt>
-            <dd className="mt-0.5 break-words text-[12px] leading-snug">
-              {item.teacherName || "—"}
-            </dd>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="min-w-0">
-              <dt className="text-[10px] text-[#777777]">Kelas</dt>
-              <dd className="mt-0.5 break-words text-[12px] leading-snug">
-                {item.className || "—"}
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="text-[10px] text-[#777777]">Jam mulai</dt>
-              <dd className="mt-0.5 text-[12px] leading-snug">
-                {item.start || "—"}
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="text-[10px] text-[#777777]">Jam selesai</dt>
-              <dd className="mt-0.5 text-[12px] leading-snug">
-                {item.end || "—"}
-              </dd>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <dt className="text-[10px] text-[#777777]">Hari</dt>
-              <dd className="mt-0.5 text-[12px] leading-snug">{dayLabel(item.hari)}</dd>
-            </div>
-            {item.location && (
-              <div className="min-w-0">
-                <dt className="text-[10px] text-[#777777]">Ruangan</dt>
-                <dd className="mt-0.5 break-words text-[12px] leading-snug">{item.location}</dd>
+    <li>
+      <article aria-label={`Jadwal ${item.title}`} className="panel flex h-full flex-col p-4">
+        <div className="flex flex-1 gap-4">
+          <p className="w-12 shrink-0 text-sm font-bold tabular-nums text-ink">
+            {item.start || "—"}
+            <span className="block text-xs font-medium text-stone-400">{item.end || "—"}</span>
+          </p>
+          <div className="min-w-0 flex-1 border-l border-stone-200 pl-4">
+            <h2 className="break-words text-[15px] font-semibold leading-snug text-ink">{item.title}</h2>
+            <p className="mt-0.5 text-xs font-medium text-school-600">{dayLabel(item.hari)}</p>
+            <dl className="mt-2 space-y-1 text-[13px] text-stone-500">
+              <div>
+                <dt className="sr-only">Guru</dt>
+                <dd className="flex items-start gap-2"><UserRound size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-stone-400" /><span className="break-words">{item.teacherName || "—"}</span></dd>
               </div>
-            )}
+              <div>
+                <dt className="sr-only">Kelas</dt>
+                <dd className="flex items-start gap-2"><UsersRound size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-stone-400" /><span className="break-words">{item.className || "—"}</span></dd>
+              </div>
+              {item.location && (
+                <div>
+                  <dt className="sr-only">Ruangan</dt>
+                  <dd className="flex items-start gap-2"><DoorOpen size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-stone-400" /><span className="break-words">{item.location}</span></dd>
+                </div>
+              )}
+            </dl>
           </div>
-        </dl>
+        </div>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-3">
-          {/* Tanpa onEdit (akun siswa) tombol edit tidak ditampilkan; spacer menjaga tombol detail di kanan. */}
-          {onEdit ? (
-            <button
-              type="button"
-              aria-label={`Edit ${item.title}`}
-              onClick={onEdit}
-              className="flex min-h-8 items-center gap-1 rounded-md px-1 text-[10px] text-slate-500 transition-colors hover:text-[#0046bb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-            >
-              <Pencil size={12} aria-hidden="true" />
-              Edit jadwal
+        <div className="mt-4 flex items-center justify-end gap-1 border-t border-stone-100 pt-3">
+          {/* Tanpa onEdit (akun siswa) tombol edit tidak ditampilkan. */}
+          {onEdit && (
+            <button type="button" aria-label={`Edit ${item.title}`} onClick={onEdit} className="btn btn-ghost btn-sm">
+              <Pencil size={14} aria-hidden="true" />
+              Edit
             </button>
-          ) : <span />}
-          <button
-            type="button"
-            aria-label={`Detail ${item.title}`}
-            onClick={onDetail}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#222222] bg-slate-100 text-[#222222] transition-colors duration-300 group-hover:border-[#0046bb] group-hover:bg-blue-100 group-hover:text-[#0046bb] group-focus-within:border-[#0046bb] group-focus-within:bg-blue-100 group-focus-within:text-[#0046bb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 motion-reduce:transition-none"
-          >
-            <ArrowUpRight size={19} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45 group-focus-within:rotate-45 motion-reduce:transition-none" />
+          )}
+          <button type="button" aria-label={`Detail ${item.title}`} onClick={onDetail} className="btn btn-secondary btn-sm">
+            <Eye size={14} aria-hidden="true" />
+            Detail
           </button>
         </div>
       </article>

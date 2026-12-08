@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, LoaderCircle, Pencil, RefreshCw, Trash2, UserRound } from "lucide-react";
+import { Camera, LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import { getProfileView } from "../DashboardPage/dashboardData.js";
 import {
   PROFILE_PHOTO_HINT,
@@ -8,9 +8,7 @@ import {
   profileApi,
   validateProfilePhoto,
 } from "../../services/profile.js";
-
-const inputClass =
-  "h-8 w-full rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:bg-gray-100";
+import { LoadingState, PageHeader, RequestError, initialsOf } from "../../components/ui.jsx";
 
 /**
  * Halaman "Profil Saya": lihat dan ubah profil sendiri (guru & siswa).
@@ -42,99 +40,107 @@ export default function Profile({ profile: sessionProfile = {}, onProfileUpdated
   }
 
   return (
-    <section className="relative min-h-full rounded-xl bg-white px-3 pb-4 pt-0 text-[#003D32] md:mx-auto md:max-w-2xl">
-      <section className="relative z-10 -mt-1 rounded-[20px] border border-gray-200 bg-white px-3 py-3 text-center shadow-[0_2px_4px_rgba(0,0,0,0.22)]">
-        <h1 className="text-[23px] font-bold leading-tight">{editing ? "Edit Profil" : "Profil Saya"}</h1>
-        <p className="text-[10px]">Kelola informasi data diri Anda</p>
-      </section>
+    <section aria-labelledby="profile-title">
+      <PageHeader
+        id="profile-title"
+        eyebrow="Akun"
+        title={editing ? "Edit Profil" : "Profil Saya"}
+        description="Kelola informasi data diri Anda"
+        actions={!editing && state.data && (
+          <button
+            type="button"
+            onClick={() => { setSuccess(""); setEditing(true); }}
+            className="btn btn-primary"
+          >
+            <Pencil size={15} aria-hidden="true" />
+            Edit Profil
+          </button>
+        )}
+      />
 
       {state.loading && !state.data && (
-        <p role="status" className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-600">
-          <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> Memuat profil...
-        </p>
+        <div className="panel mb-4"><LoadingState label="Memuat profil..." /></div>
       )}
       {state.error && (
-        <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-center text-xs text-red-800">
-          <p>{state.error.message}</p>
-          <button type="button" onClick={() => setRevision((value) => value + 1)} className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#003D32] px-3 py-1 text-white">
-            <RefreshCw size={12} aria-hidden="true" /> Coba lagi
-          </button>
-        </div>
+        <RequestError className="mb-4" message={state.error.message} onRetry={() => setRevision((value) => value + 1)} />
       )}
-      {success && !editing && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-2 text-center text-xs text-emerald-900">{success}</p>}
+      {success && !editing && <p role="status" className="alert alert-success mb-4">{success}</p>}
 
       {editing && state.data ? (
         <ProfileForm profile={state.data} onCancel={() => setEditing(false)} onSaved={handleSaved} />
       ) : (
         <ProfileDetails user={user} />
       )}
-
-      {!editing && state.data && (
-        <button
-          type="button"
-          onClick={() => { setSuccess(""); setEditing(true); }}
-          className="mt-6 flex w-full items-center justify-center gap-1 rounded-sm bg-[#003D32] py-1.5 text-[10px] font-semibold text-white shadow-sm transition hover:bg-[#005343]"
-        >
-          <Pencil size={11} aria-hidden="true" />
-          Edit Profil
-        </button>
-      )}
     </section>
   );
 }
 
-function SectionTitle({ children }) {
-  return (
-    <div className="text-center">
-      <h2 className="inline-flex rounded-full bg-[#005343] px-3 py-1 text-sm font-bold text-white">{children}</h2>
-    </div>
-  );
-}
-
-function Avatar({ src, size = 84 }) {
+function ProfilePhoto({ src, name, size = 96 }) {
   const [failed, setFailed] = useState(null);
   const style = { width: size, height: size };
   return src && failed !== src ? (
-    <img src={src} alt="Foto profil" onError={() => setFailed(src)} style={style} className="rounded-full border-2 border-gray-300 object-cover" />
+    <img src={src} alt="Foto profil" onError={() => setFailed(src)} style={style} className="shrink-0 rounded-full border border-stone-200 object-cover" />
   ) : (
-    <span style={style} className="flex items-center justify-center rounded-full bg-school-100">
-      <UserRound size={Math.round(size / 2)} aria-label="Foto profil belum tersedia" />
+    <span
+      role="img"
+      aria-label="Foto profil belum tersedia"
+      style={{ ...style, fontSize: Math.round(size / 2.8) }}
+      className="flex shrink-0 items-center justify-center rounded-full bg-marigold-100 font-bold text-marigold-700"
+    >
+      {initialsOf(name)}
     </span>
   );
 }
 
 function ProfileDetails({ user }) {
   return (
-    <>
-      <section className="mt-[-9px]">
-        <div className="pt-3"><SectionTitle>Informasi Pribadi</SectionTitle></div>
-        <div className="mt-5 flex justify-center"><Avatar src={user.photo} /></div>
-        <div className="mt-4 space-y-1 text-[10px]">
+    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+      <section aria-label="Identitas" className="panel flex items-center gap-4 p-5 lg:flex-col lg:py-8 lg:text-center">
+        <ProfilePhoto src={user.photo} name={user.name} />
+        <div className="min-w-0">
+          <p className="break-words text-lg font-bold leading-snug tracking-[-0.01em]">{user.name || "-"}</p>
+          <p className="mt-0.5 break-all text-[13px] tabular-nums text-stone-500">{user.identifier || "-"}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 lg:justify-center">
+            {user.typeLabel && <span className="tag">{user.typeLabel}</span>}
+            {user.status && (
+              <span className={`status-dot ${user.status === "Aktif" ? "text-school-700" : "text-stone-500"}`}>{user.status}</span>
+            )}
+          </div>
+        </div>
+      </section>
+      <div className="grid gap-4">
+        <DetailPanel title="Informasi Pribadi">
           <ProfileRow label="Nomor Identitas" value={user.identifier} />
           <ProfileRow label="Nama" value={user.name} />
           <ProfileRow label="Tempat tanggal lahir" value={user.birthDate} />
           <ProfileRow label="Tipe" value={user.typeLabel} />
           {user.type === "siswa" && <ProfileRow label="Kelas" value={user.className} />}
           <ProfileRow label="Status" value={user.status} />
-        </div>
-      </section>
-      <section className="mt-3">
-        <SectionTitle>Informasi Kontak</SectionTitle>
-        <div className="mt-2 space-y-1 text-[10px]">
+        </DetailPanel>
+        <DetailPanel title="Informasi Kontak">
           <ProfileRow label="Alamat" value={user.address} />
           <ProfileRow label="No Telp" value={user.phone} />
-        </div>
-      </section>
-    </>
+        </DetailPanel>
+      </div>
+    </div>
+  );
+}
+
+function DetailPanel({ title, children }) {
+  return (
+    <section className="panel overflow-hidden">
+      <h2 className="section-title border-b border-stone-100 px-5 py-3">{title}</h2>
+      <dl className="divide-y divide-stone-100">{children}</dl>
+    </section>
   );
 }
 
 function ProfileRow({ label, value }) {
   return (
-    <div className="grid grid-cols-[80px_8px_1fr] items-start gap-1">
-      <span>{label}</span>
-      <span>:</span>
-      <span className="whitespace-pre-line break-words">{value || "-"}</span>
+    <div className="grid gap-0.5 px-5 py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
+      {/* ":" tersembunyi menjaga teks "Label:Nilai" yang dipakai tes E2E. */}
+      <dt className="text-[13px] text-stone-500">{label}<span className="sr-only">:</span></dt>
+      <dd className={`whitespace-pre-line break-words text-sm ${value ? "font-medium text-ink" : "text-stone-400"}`}>{value || "-"}</dd>
     </div>
   );
 }
@@ -205,67 +211,73 @@ function ProfileForm({ profile, onCancel, onSaved }) {
   ];
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3 text-[11px]" aria-busy={submitting}>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-center text-xs text-red-800">{error.message}</p>}
-
-      <div className="flex flex-col items-center gap-2">
-        <Avatar src={currentPhoto} />
-        <div className="flex gap-2">
-          <button type="button" disabled={submitting} onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-1 rounded-md border border-[#003D32] px-2 py-1 text-[10px] font-semibold hover:bg-emerald-50 disabled:opacity-50">
-            <Camera size={12} aria-hidden="true" /> {currentPhoto ? "Ganti foto" : "Pilih foto"}
-          </button>
-          {currentPhoto && (
-            <button type="button" disabled={submitting} onClick={removePhoto} className="inline-flex items-center gap-1 rounded-md border border-red-700 px-2 py-1 text-[10px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">
-              <Trash2 size={12} aria-hidden="true" /> Hapus foto
+    <form onSubmit={handleSubmit} noValidate className="panel overflow-hidden" aria-busy={submitting}>
+      <div className="grid gap-6 p-5 md:grid-cols-[220px_minmax(0,1fr)] md:p-6">
+        <div className="flex flex-col items-center gap-3 md:border-r md:border-stone-100 md:pr-6">
+          <ProfilePhoto src={currentPhoto} name={values.nama} size={112} />
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" disabled={submitting} onClick={() => fileInput.current?.click()} className="btn btn-secondary btn-sm">
+              <Camera size={14} aria-hidden="true" /> {currentPhoto ? "Ganti foto" : "Pilih foto"}
             </button>
-          )}
+            {currentPhoto && (
+              <button type="button" disabled={submitting} onClick={removePhoto} className="btn btn-danger-outline btn-sm">
+                <Trash2 size={14} aria-hidden="true" /> Hapus foto
+              </button>
+            )}
+          </div>
+          <input ref={fileInput} id="profile-photo" type="file" accept="image/jpeg,image/webp,.jpg,.jpeg,.webp" onChange={choosePhoto} className="sr-only" aria-label="Pilih foto profil" aria-describedby="profile-photo-hint" />
+          <p id="profile-photo-hint" className="field-hint mt-0 text-center">{PROFILE_PHOTO_HINT}</p>
+          {fieldError("foto") && <p className="field-error mt-0 text-center">{fieldError("foto")}</p>}
         </div>
-        <input ref={fileInput} id="profile-photo" type="file" accept="image/jpeg,image/webp,.jpg,.jpeg,.webp" onChange={choosePhoto} className="sr-only" aria-label="Pilih foto profil" aria-describedby="profile-photo-hint" />
-        <p id="profile-photo-hint" className="text-center text-[9px] text-slate-500">{PROFILE_PHOTO_HINT}</p>
-        {fieldError("foto") && <p className="text-center text-xs text-red-700">{fieldError("foto")}</p>}
+
+        <div className="min-w-0 space-y-4">
+          {error && <p role="alert" className="alert alert-error">{error.message}</p>}
+
+          <ReadOnlyRow label="Nomor Identitas" value={profile.sn} note="Hubungi admin sekolah untuk mengubah." />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.map(({ name, label, required, ...props }) => (
+              <div key={name} className={name === "nama" ? "sm:col-span-2" : ""}>
+                <label htmlFor={`profile-${name}`} className="field-label">{label}{required && <span className="text-red-600"> *</span>}</label>
+                <input
+                  id={`profile-${name}`}
+                  type={props.type || "text"}
+                  {...props}
+                  required={required}
+                  disabled={submitting}
+                  value={values[name]}
+                  onChange={(event) => set(name, event.target.value)}
+                  aria-invalid={Boolean(fieldError(name))}
+                  aria-describedby={fieldError(name) ? `profile-${name}-error` : undefined}
+                  className="field-input [color-scheme:light]"
+                />
+                {fieldError(name) && <p id={`profile-${name}-error`} className="field-error">{fieldError(name)}</p>}
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <label htmlFor="profile-alamat" className="field-label">Alamat</label>
+            <textarea
+              id="profile-alamat"
+              rows={3}
+              maxLength={255}
+              disabled={submitting}
+              value={values.alamat}
+              onChange={(event) => set("alamat", event.target.value)}
+              aria-invalid={Boolean(fieldError("alamat"))}
+              aria-describedby={fieldError("alamat") ? "profile-alamat-error" : undefined}
+              className="field-input"
+            />
+            {fieldError("alamat") && <p id="profile-alamat-error" className="field-error">{fieldError("alamat")}</p>}
+          </div>
+        </div>
       </div>
 
-      <ReadOnlyRow label="Nomor Identitas" value={profile.sn} note="Hubungi admin sekolah untuk mengubah." />
-
-      {fields.map(({ name, label, required, ...props }) => (
-        <div key={name}>
-          <label htmlFor={`profile-${name}`} className="mb-1 block">{label}{required && <span className="text-red-600"> *</span>}</label>
-          <input
-            id={`profile-${name}`}
-            type={props.type || "text"}
-            {...props}
-            required={required}
-            disabled={submitting}
-            value={values[name]}
-            onChange={(event) => set(name, event.target.value)}
-            aria-invalid={Boolean(fieldError(name))}
-            aria-describedby={fieldError(name) ? `profile-${name}-error` : undefined}
-            className={inputClass}
-          />
-          {fieldError(name) && <p id={`profile-${name}-error`} className="mt-1 text-xs text-red-700">{fieldError(name)}</p>}
-        </div>
-      ))}
-
-      <div>
-        <label htmlFor="profile-alamat" className="mb-1 block">Alamat</label>
-        <textarea
-          id="profile-alamat"
-          rows={3}
-          maxLength={255}
-          disabled={submitting}
-          value={values.alamat}
-          onChange={(event) => set("alamat", event.target.value)}
-          aria-invalid={Boolean(fieldError("alamat"))}
-          aria-describedby={fieldError("alamat") ? "profile-alamat-error" : undefined}
-          className={`${inputClass} h-auto py-1.5`}
-        />
-        {fieldError("alamat") && <p id="profile-alamat-error" className="mt-1 text-xs text-red-700">{fieldError("alamat")}</p>}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 pt-2">
-        <button type="button" onClick={onCancel} disabled={submitting} className="rounded-sm border border-[#003D32] py-1.5 text-[10px] font-semibold hover:bg-emerald-50 disabled:opacity-50">Batal</button>
-        <button type="submit" disabled={submitting} className="inline-flex items-center justify-center gap-1 rounded-sm bg-[#003D32] py-1.5 text-[10px] font-semibold text-white hover:bg-[#005343] disabled:opacity-60">
-          {submitting && <LoaderCircle size={12} className="animate-spin" aria-hidden="true" />}
+      <div className="flex justify-end gap-2 border-t border-stone-100 bg-stone-50/60 px-5 py-4 md:px-6">
+        <button type="button" onClick={onCancel} disabled={submitting} className="btn btn-secondary">Batal</button>
+        <button type="submit" disabled={submitting} className="btn btn-primary">
+          {submitting && <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />}
           {submitting ? "Menyimpan..." : "Simpan"}
         </button>
       </div>
@@ -276,9 +288,9 @@ function ProfileForm({ profile, onCancel, onSaved }) {
 function ReadOnlyRow({ label, value, note }) {
   return (
     <div>
-      <p className="mb-1">{label}</p>
-      <p className="rounded-md border border-gray-200 bg-gray-100 px-2 py-1.5 text-xs text-gray-700">{value || "-"}</p>
-      <p className="mt-0.5 text-[9px] text-slate-500">{note}</p>
+      <p className="field-label">{label}</p>
+      <p className="flex h-11 items-center rounded-lg border border-stone-200 bg-stone-100 px-3 text-[15px] tabular-nums text-stone-600">{value || "-"}</p>
+      <p className="field-hint">{note}</p>
     </div>
   );
 }

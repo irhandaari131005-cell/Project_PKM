@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  ContactRound,
   Eye,
   LoaderCircle,
   Pencil,
   Plus,
-  Presentation,
-  RefreshCw,
+  School,
   Search,
   Trash2,
   UsersRound,
-  X,
 } from "lucide-react";
 import {
   classesApi,
   getClassError,
   getClassView,
 } from "../../services/classes.js";
+import {
+  DialogHeader,
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  RequestError,
+  SearchInput,
+} from "../../components/ui.jsx";
 
 const initialList = {
   items: [],
@@ -29,8 +35,6 @@ const initialList = {
 };
 const countLabel = (count) =>
   count == null ? "— Siswa" : `${count.toLocaleString("id-ID")} Siswa`;
-const inputClass =
-  "h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20";
 
 export default function Classes({ canManage = false }) {
   const [search, setSearch] = useState("");
@@ -109,86 +113,90 @@ export default function Classes({ canManage = false }) {
   }
 
   return (
-    <section aria-labelledby="classes-title" className="text-[#003D32]">
-      <header className="rounded-[24px] bg-white px-3 pb-7 pt-3 text-center shadow-[0_3px_5px_rgba(0,0,0,0.3),inset_0_4px_2px_rgba(0,0,0,0.4)] min-[380px]:pb-8 min-[380px]:pt-4">
-        <h1
-          id="classes-title"
-          className="text-[26px] font-bold leading-tight [text-shadow:2px_3px_4px_rgba(0,0,0,0.4)] min-[380px]:text-[32px]"
-        >
-          Data Kelas
-        </h1>
-        <p className="text-[10px] min-[380px]:text-[11px]">Informasi Kelas</p>
-      </header>
-      <div className="relative mx-3 -mt-4 rounded-t-[28px] rounded-b-lg border border-[#003D32] bg-[#005343] px-3 pb-3 pt-7 min-[380px]:px-4 min-[380px]:pt-8">
-        <form role="search" onSubmit={submitSearch} className="relative">
-          <label htmlFor="class-search" className="sr-only">
-            Cari nama kelas
-          </label>
-          <Search
-            size={14}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-2.5"
-          />
-          <input
-            id="class-search"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            autoComplete="off"
-            placeholder="Cari Nama Kelas..."
-            aria-invalid={Boolean(visible.error?.fields.search)}
-            aria-describedby={
-              visible.error?.fields.search ? "class-search-error" : undefined
-            }
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[11px] outline-none focus:ring-2 focus:ring-emerald-300 min-[380px]:text-xs"
-          />
-        </form>
+    <section aria-labelledby="classes-title">
+      <PageHeader
+        id="classes-title"
+        eyebrow="Data Sekolah"
+        title="Data Kelas"
+        description="Daftar kelas, jumlah siswa, dan wali kelas masing-masing."
+        actions={canManage && (
+          <button
+            type="button"
+            aria-label="Tambah data kelas"
+            onClick={() => open("create")}
+            className="btn btn-primary"
+          >
+            <Plus size={17} aria-hidden="true" />
+            Tambah Kelas
+          </button>
+        )}
+      />
+
+      <form role="search" onSubmit={submitSearch} className="mb-4 md:max-w-md">
+        <label htmlFor="class-search" className="sr-only">
+          Cari nama kelas
+        </label>
+        <SearchInput
+          icon={Search}
+          id="class-search"
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          autoComplete="off"
+          placeholder="Cari nama kelas…"
+          aria-invalid={Boolean(visible.error?.fields.search)}
+          aria-describedby={
+            visible.error?.fields.search ? "class-search-error" : undefined
+          }
+        />
         {visible.error?.fields.search && (
-          <p id="class-search-error" className="mt-1 text-xs text-red-100">
+          <p id="class-search-error" className="field-error">
             {visible.error.fields.search}
           </p>
         )}
-        {canManage && <button
-          type="button"
-          aria-label="Tambah data kelas"
-          onClick={() => open("create")}
-          className="mt-1 flex h-9 w-full items-center justify-center gap-1 rounded-lg border border-emerald-900 bg-white text-[11px] font-semibold hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 min-[380px]:text-xs"
-        >
-          Tambah Data Kelas <Plus size={12} aria-hidden="true" />
-        </button>}
-      </div>
-      <div className="mx-3 mt-2">
-        {success && (
-          <p
-            role="status"
-            className="mb-2 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-900"
-          >
-            {success}
-          </p>
-        )}
-        <div aria-busy={visible.loading}>
-          {visible.loading ? (
-            <Loading label="Memuat data kelas..." />
-          ) : visible.error ? (
+      </form>
+
+      {success && (
+        <p role="status" className="alert alert-success mb-4">
+          {success}
+        </p>
+      )}
+
+      <div className="panel overflow-hidden" aria-busy={visible.loading}>
+        <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
+          <h2 className="section-title">Daftar Kelas</h2>
+          {!visible.loading && !visible.error && visible.lastPage > 1 && (
+            <span className="text-xs tabular-nums text-stone-500">
+              Halaman {visible.currentPage} / {visible.lastPage}
+            </span>
+          )}
+        </div>
+        {visible.loading ? (
+          <LoadingState label="Memuat data kelas..." />
+        ) : visible.error ? (
+          <div className="p-4">
             <RequestError
               message={visible.error.message}
               onRetry={() => setRevision((value) => value + 1)}
             />
-          ) : !visible.items.length ? (
-            <p
-              role="status"
-              className="py-8 text-center text-xs text-slate-500"
-            >
-              {filters.search
-                ? "Tidak ada kelas yang cocok dengan pencarian."
-                : "Belum ada data kelas."}
-            </p>
-          ) : (
-            <ul aria-label="Daftar kelas" className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 xl:grid-cols-3">
+          </div>
+        ) : !visible.items.length ? (
+          <EmptyState icon={School} title={filters.search ? "Tidak ada kelas yang cocok dengan pencarian." : "Belum ada data kelas."}>
+            {filters.search ? "Coba kata kunci lain, misalnya sebagian nama kelas." : canManage ? "Tambahkan kelas pertama melalui tombol Tambah Kelas." : null}
+          </EmptyState>
+        ) : (
+          <>
+            <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.4fr)_110px_minmax(0,1.4fr)_170px] gap-4 border-b border-stone-100 bg-stone-50/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500 md:grid">
+              <span>Kelas</span>
+              <span>Siswa</span>
+              <span>Wali Kelas</span>
+              <span />
+            </div>
+            <ul aria-label="Daftar kelas" className="divide-y divide-stone-100">
               {visible.items.map((record) => {
                 const item = getClassView(record);
                 return (
-                  <ClassCard
+                  <ClassRow
                     key={item.id}
                     item={item}
                     onDetail={() => open("detail", item.id)}
@@ -197,45 +205,28 @@ export default function Classes({ canManage = false }) {
                 );
               })}
             </ul>
-          )}
-        </div>
-        {!visible.loading && !visible.error && visible.lastPage > 1 && (
-          <nav
-            aria-label="Halaman data kelas"
-            className="mt-4 flex items-center justify-between gap-2 text-[11px]"
-          >
-            <button
-              type="button"
-              disabled={visible.currentPage <= 1}
-              onClick={() =>
-                setFilters((value) => ({
-                  ...value,
-                  page: visible.currentPage - 1,
-                }))
-              }
-              className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-            >
-              Sebelumnya
-            </button>
-            <span>
-              Halaman {visible.currentPage} / {visible.lastPage}
-            </span>
-            <button
-              type="button"
-              disabled={visible.currentPage >= visible.lastPage}
-              onClick={() =>
-                setFilters((value) => ({
-                  ...value,
-                  page: visible.currentPage + 1,
-                }))
-              }
-              className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-            >
-              Berikutnya
-            </button>
-          </nav>
+          </>
         )}
       </div>
+      {!visible.loading && !visible.error && visible.lastPage > 1 && (
+        <Pagination
+          label="Halaman data kelas"
+          page={visible.currentPage}
+          lastPage={visible.lastPage}
+          onPrevious={() =>
+            setFilters((value) => ({
+              ...value,
+              page: visible.currentPage - 1,
+            }))
+          }
+          onNext={() =>
+            setFilters((value) => ({
+              ...value,
+              page: visible.currentPage + 1,
+            }))
+          }
+        />
+      )}
       {dialog && (canManage || dialog.mode === "detail") && (
         <ClassModal
           canManage={canManage}
@@ -250,40 +241,45 @@ export default function Classes({ canManage = false }) {
   );
 }
 
-function ClassCard({ item, onDetail, onEdit }) {
+function ClassBadge({ size = "md" }) {
+  const sizes = { md: "h-10 w-10", lg: "h-12 w-12" };
   return (
-    <li className="rounded-lg border border-[#003D32] bg-[#005343] px-3 py-2 text-white min-[380px]:px-4 min-[380px]:py-3">
-      <div className="flex items-start gap-2">
-        <Presentation
-          size={27}
-          strokeWidth={2}
-          aria-hidden="true"
-          className="mt-0.5 shrink-0 min-[380px]:h-8 min-[380px]:w-8"
-        />
-        <div className="min-w-0 flex-1">
-          <h2 className="break-words text-[13px] font-bold min-[380px]:text-[14px]">
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-lg bg-school-50 text-school-700 ring-1 ring-inset ring-school-100 ${sizes[size]}`}>
+      <School size={size === "lg" ? 22 : 18} strokeWidth={1.9} />
+    </span>
+  );
+}
+
+/** Satu baris kelas: HP bertumpuk, desktop berbentuk kolom tabel. */
+function ClassRow({ item, onDetail, onEdit }) {
+  return (
+    <li className="grid grid-cols-1 gap-2 px-4 py-3 transition-colors hover:bg-stone-50/70 md:grid-cols-[minmax(0,1.4fr)_110px_minmax(0,1.4fr)_170px] md:items-center md:gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <ClassBadge />
+        <div className="min-w-0">
+          <h2 className="break-words text-sm font-semibold leading-snug text-ink">
             {item.name}
           </h2>
-          <p className="flex items-center gap-1 text-[10px] min-[380px]:text-[11px]">
-            <UsersRound size={11} aria-hidden="true" />
-            {countLabel(item.studentCount)}
-          </p>
-          <p className="flex items-start gap-1 text-[10px] leading-snug min-[380px]:text-[11px]">
-            <ContactRound
-              size={11}
-              aria-hidden="true"
-              className="mt-0.5 shrink-0"
-            />
-            <span className="break-words">Wali Kelas : {item.teacherName}</span>
+          <p className="text-[13px] text-stone-500 md:hidden">
+            <span className="tabular-nums">{countLabel(item.studentCount)}</span>
+            <span className="break-words"> · Wali Kelas : {item.teacherName}</span>
           </p>
         </div>
       </div>
-      <div className="mt-1.5 grid grid-cols-2 gap-3 pl-9 min-[380px]:pl-10">
+      <p className="hidden items-center gap-1.5 text-sm tabular-nums text-stone-700 md:flex">
+        <UsersRound size={14} aria-hidden="true" className="text-stone-400" />
+        {countLabel(item.studentCount)}
+      </p>
+      <p className="hidden min-w-0 break-words text-sm text-stone-700 md:block">
+        <span className="sr-only">Wali Kelas : </span>
+        {item.teacherName}
+      </p>
+      <div className="-mr-2 flex justify-end gap-1">
         <button
           type="button"
           aria-label={`Detail kelas ${item.name}`}
           onClick={onDetail}
-          className="flex min-h-7 items-center justify-center gap-1 rounded bg-white px-2 text-[11px] font-semibold text-[#003D32] hover:bg-emerald-50"
+          className="btn btn-ghost btn-sm"
         >
           <Eye size={14} aria-hidden="true" />
           Detail
@@ -292,44 +288,13 @@ function ClassCard({ item, onDetail, onEdit }) {
           type="button"
           aria-label={`Edit kelas ${item.name}`}
           onClick={onEdit}
-          className="flex min-h-7 items-center justify-center gap-1 rounded bg-white px-2 text-[11px] font-semibold text-[#003D32] hover:bg-emerald-50"
+          className="btn btn-ghost btn-sm"
         >
-          <Pencil size={13} aria-hidden="true" />
+          <Pencil size={14} aria-hidden="true" />
           Edit
         </button>}
       </div>
     </li>
-  );
-}
-
-function Loading({ label }) {
-  return (
-    <p
-      role="status"
-      className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500"
-    >
-      <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-      {label}
-    </p>
-  );
-}
-
-function RequestError({ message, onRetry }) {
-  return (
-    <div
-      role="alert"
-      className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
-    >
-      <p>{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-2 flex items-center gap-1 rounded p-1 font-semibold hover:bg-amber-100"
-      >
-        <RefreshCw size={13} aria-hidden="true" />
-        Coba lagi
-      </button>
-    </div>
   );
 }
 
@@ -530,7 +495,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
+      className="dialog-backdrop animate-school-fade-in"
       onClick={(event) => {
         if (event.target === event.currentTarget && !pending.current) onClose();
       }}
@@ -541,28 +506,21 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
         aria-modal="true"
         aria-labelledby="class-dialog-title"
         tabIndex={-1}
-        className="max-h-[calc(100dvh-32px)] w-full max-w-[398px] overflow-y-auto rounded-2xl bg-white p-5 text-[#003D32] shadow-2xl"
+        className="dialog-panel"
       >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 id="class-dialog-title" className="text-xl font-bold">
-            {mode === "create"
-              ? "Tambah Data Kelas"
-              : mode === "edit"
-                ? "Edit Data Kelas"
-                : "Detail Kelas"}
-          </h2>
-          <button
-            type="button"
-            aria-label="Tutup data kelas"
-            disabled={submitting}
-            onClick={onClose}
-            className="rounded-lg p-1 hover:bg-emerald-50 disabled:opacity-40"
-          >
-            <X size={22} />
-          </button>
-        </div>
+        <DialogHeader
+          id="class-dialog-title"
+          title={mode === "create"
+            ? "Tambah Data Kelas"
+            : mode === "edit"
+              ? "Edit Data Kelas"
+              : "Detail Kelas"}
+          onClose={onClose}
+          closeLabel="Tutup data kelas"
+          closeDisabled={submitting}
+        />
         {detail.loading ? (
-          <Loading label="Memuat detail kelas..." />
+          <LoadingState label="Memuat detail kelas..." />
         ) : detail.error ? (
           <RequestError
             message={detail.error.message}
@@ -570,43 +528,42 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
           />
         ) : !editing && current ? (
           <>
-            <div className="mb-5 rounded-xl bg-[#005343] p-4 text-white">
-              <Presentation size={30} aria-hidden="true" />
-              <h3 className="mt-2 break-words text-2xl font-bold">
+            <div className="mb-4 flex items-center gap-3">
+              <ClassBadge size="lg" />
+              <h3 className="min-w-0 break-words text-xl font-bold tracking-[-0.01em]">
                 {current.name}
               </h3>
             </div>
-            <dl className="space-y-4 text-sm">
-              <div>
-                <dt className="text-slate-500">Jumlah siswa</dt>
-                <dd className="font-semibold">
+            <dl className="divide-y divide-stone-100 border-y border-stone-100 text-sm">
+              <div className="grid gap-0.5 py-3 sm:grid-cols-[120px_1fr] sm:gap-4">
+                <dt className="text-stone-500">Jumlah siswa</dt>
+                <dd className="font-semibold tabular-nums">
                   {countLabel(current.studentCount)}
                 </dd>
               </div>
-              <div>
-                <dt className="text-slate-500">Wali kelas</dt>
+              <div className="grid gap-0.5 py-3 sm:grid-cols-[120px_1fr] sm:gap-4">
+                <dt className="text-stone-500">Wali kelas</dt>
                 <dd className="break-words font-semibold">
                   {current.teacherName}
                 </dd>
               </div>
             </dl>
-            {canManage && <button
-              type="button"
-              onClick={() => setMode("edit")}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#005343] px-4 py-3 text-sm text-white hover:bg-[#003D32]"
-            >
-              <Pencil size={15} aria-hidden="true" />
-              Edit kelas
-            </button>}
+            {canManage && <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setMode("edit")}
+                className="btn btn-primary w-full sm:w-auto"
+              >
+                <Pencil size={15} aria-hidden="true" />
+                Edit kelas
+              </button>
+            </div>}
           </>
         ) : (
           <form onSubmit={submit} aria-busy={submitting}>
             <fieldset disabled={submitting} className="space-y-4">
               <div>
-                <label
-                  htmlFor="class-nama_kelas"
-                  className="mb-1 block text-xs font-semibold"
-                >
+                <label htmlFor="class-nama_kelas" className="field-label">
                   Nama kelas
                 </label>
                 <input
@@ -629,15 +586,12 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                       ? "class-nama_kelas-error"
                       : undefined
                   }
-                  className={inputClass}
+                  className="field-input"
                 />
                 <FieldError name="nama_kelas" error={error} />
               </div>
               <div>
-                <label
-                  htmlFor="class-id_wali_kelas"
-                  className="mb-1 block text-xs font-semibold"
-                >
+                <label htmlFor="class-id_wali_kelas" className="field-label">
                   Wali kelas (opsional)
                 </label>
                 <select
@@ -657,7 +611,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                       ? "class-id_wali_kelas-error"
                       : undefined
                   }
-                  className={inputClass}
+                  className="field-input"
                 >
                   <option value="">
                     {teachers.loading ? "Memuat guru..." : "Belum ditentukan"}
@@ -670,17 +624,16 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                 </select>
                 <FieldError name="id_wali_kelas" error={error} />
                 {teachers.error && (
-                  <div className="mt-2">
-                    <RequestError
-                      message={teachers.error.message}
-                      onRetry={() => setTeacherRevision((value) => value + 1)}
-                    />
-                  </div>
+                  <RequestError
+                    className="mt-2"
+                    message={teachers.error.message}
+                    onRetry={() => setTeacherRevision((value) => value + 1)}
+                  />
                 )}
                 {!teachers.loading &&
                   !teachers.error &&
                   !teachers.items.length && (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="field-hint">
                       Belum ada guru. Wali kelas dapat ditentukan setelah data
                       guru ditambahkan.
                     </p>
@@ -688,10 +641,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
               </div>
             </fieldset>
             {error && (
-              <p
-                role="alert"
-                className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-800"
-              >
+              <p role="alert" className="alert alert-error mt-4">
                 {error.message}
               </p>
             )}
@@ -699,12 +649,12 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
               <div
                 role="alertdialog"
                 aria-labelledby="class-delete-title"
-                className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-red-900"
+                className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
               >
                 <p id="class-delete-title" className="text-sm font-semibold">
                   Hapus kelas "{current?.name}"?
                 </p>
-                <p className="mt-1 text-xs">
+                <p className="mt-1 text-[13px] leading-relaxed">
                   Jadwal pelajaran kelas ini ikut terhapus. Kelas yang masih
                   memiliki siswa tidak dapat dihapus.
                 </p>
@@ -713,7 +663,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                     type="button"
                     disabled={submitting}
                     onClick={() => setConfirmDelete(false)}
-                    className="rounded-lg border border-red-900/30 bg-white px-4 py-2 text-sm disabled:opacity-50"
+                    className="btn btn-secondary btn-sm"
                   >
                     Tidak
                   </button>
@@ -721,17 +671,17 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                     type="button"
                     disabled={submitting}
                     onClick={remove}
-                    className="flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm text-white hover:bg-red-800 disabled:opacity-50"
+                    className="btn btn-danger btn-sm"
                   >
                     {submitting && (
-                      <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+                      <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
                     )}
                     {submitting ? "Menghapus..." : "Ya, hapus"}
                   </button>
                 </div>
               </div>
             ) : (
-            <div className="mt-5 flex items-center justify-end gap-2">
+            <div className="mt-6 flex items-center justify-end gap-2 border-t border-stone-100 pt-4">
               {mode === "edit" && id && (
                 <button
                   type="button"
@@ -740,7 +690,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                     setError(null);
                     setConfirmDelete(true);
                   }}
-                  className="mr-auto flex items-center gap-1 rounded-lg border border-red-700 px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  className="btn btn-danger-outline mr-auto px-3"
                 >
                   <Trash2 size={15} aria-hidden="true" />
                   Hapus
@@ -750,7 +700,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="rounded-lg border border-emerald-900/30 px-4 py-2 text-sm disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Batal
               </button>
@@ -759,7 +709,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
                 disabled={
                   submitting || teachers.loading || Boolean(teachers.error)
                 }
-                className="flex items-center gap-2 rounded-lg bg-[#005343] px-4 py-2 text-sm text-white hover:bg-[#003D32] disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {submitting && (
                   <LoaderCircle
@@ -782,7 +732,7 @@ function ClassModal({ initialMode, id, onClose, onSaved, onDeleted, canManage = 
 
 function FieldError({ name, error }) {
   return error?.fields[name] ? (
-    <p id={`class-${name}-error`} className="mt-1 text-xs text-red-700">
+    <p id={`class-${name}-error`} className="field-error">
       {error.fields[name]}
     </p>
   ) : null;

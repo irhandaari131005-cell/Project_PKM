@@ -129,12 +129,14 @@ export default function App() {
 
   if (!session && !isPublicRoute && sessionError) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col items-center justify-center gap-4 bg-white px-6 text-center">
-        <p role="alert">
+      <main className="flex min-h-dvh w-full flex-col items-center justify-center bg-paper px-6 text-center text-ink">
+        <img src={`${import.meta.env.BASE_URL}logodhakar.png`} alt="" aria-hidden="true" className="mb-5 h-14 w-14 object-contain" />
+        <h1 className="text-lg font-bold">Koneksi bermasalah</h1>
+        <p role="alert" className="mt-1 max-w-xs text-sm text-stone-500">
           Tidak dapat memeriksa sesi. Periksa koneksi lalu coba lagi.
         </p>
         {sessionError && (
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-md bg-school-900 px-5 py-2 text-white">
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="btn btn-primary mt-5">
             Coba lagi
           </button>
         )}
@@ -146,10 +148,10 @@ export default function App() {
     <>
       <Dashbord profile={session.user} onLogout={handleLogout} onProfileUpdated={handleProfileUpdated} />
       {(loggingOut || logoutError) && (
-        <div className="fixed inset-x-0 bottom-24 z-50 mx-auto max-w-[406px] rounded-md bg-white p-4 text-center shadow-lg">
-          <p role={logoutError ? "alert" : "status"}>{logoutError || "Sedang keluar..."}</p>
+        <div className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-ink shadow-pop lg:bottom-8">
+          <p role={logoutError ? "alert" : "status"} className="flex-1">{logoutError || "Sedang keluar..."}</p>
           {logoutError && (
-            <button type="button" onClick={handleLogout} className="mt-2 rounded-md bg-school-900 px-4 py-2 text-white">Coba lagi</button>
+            <button type="button" onClick={handleLogout} className="btn btn-primary btn-sm">Coba lagi</button>
           )}
         </div>
       )}
