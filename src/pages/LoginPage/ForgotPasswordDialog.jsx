@@ -3,9 +3,6 @@ import { createPortal } from "react-dom";
 import { Eye, EyeOff, LoaderCircle, X } from "lucide-react";
 import { forgotPassword, getForgotPasswordError } from "../../services/auth.js";
 
-const inputClass =
-  "h-11 w-full rounded-md border border-transparent bg-[#eaeaea] px-3 text-sm text-slate-900 outline-none transition focus:border-[#009c87] focus:ring-2 focus:ring-[#59c0b4]/30";
-
 /**
  * Reset password tanpa login: cocokkan username + nomor kartu (SN) yang dipakai saat registrasi
  * (PATCH /api/forgot_password). Setelah berhasil, pengguna login dengan password baru.
@@ -77,7 +74,7 @@ export default function ForgotPasswordDialog({ initialUsername = "", onClose, on
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      className="dialog-backdrop z-[100] animate-school-fade-in"
       onClick={(event) => {
         if (event.target === event.currentTarget && !pending.current) onClose();
       }}
@@ -88,25 +85,27 @@ export default function ForgotPasswordDialog({ initialUsername = "", onClose, on
         aria-modal="true"
         aria-labelledby="forgot-password-title"
         aria-describedby="forgot-password-description"
-        className="max-h-[calc(100dvh-32px)] w-full max-w-[380px] overflow-y-auto rounded-2xl bg-white p-5 text-slate-900 shadow-2xl"
+        className="dialog-panel sm:max-w-[420px]"
       >
-        <div className="mb-2 flex items-start justify-between gap-3">
-          <h2 id="forgot-password-title" className="text-xl font-bold text-[#003e30]">Lupa Password</h2>
-          <button type="button" aria-label="Tutup lupa password" disabled={submitting} onClick={onClose} className="rounded-lg p-1 hover:bg-slate-100 disabled:opacity-40">
-            <X size={22} />
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="forgot-password-title" className="text-lg font-bold tracking-[-0.01em]">Lupa Password</h2>
+            <p id="forgot-password-description" className="mt-1 text-[13px] leading-relaxed text-stone-500">
+              Masukkan username dan nomor kartu (SN) yang dipakai saat mendaftar, lalu buat password baru.
+            </p>
+          </div>
+          <button type="button" aria-label="Tutup lupa password" disabled={submitting} onClick={onClose} className="icon-btn -mr-1.5 -mt-1">
+            <X size={20} />
           </button>
         </div>
-        <p id="forgot-password-description" className="mb-4 text-xs leading-relaxed text-slate-600">
-          Masukkan username dan nomor kartu (SN) yang dipakai saat mendaftar, lalu buat password baru.
-        </p>
         <form onSubmit={submit} noValidate aria-busy={submitting}>
-          <fieldset disabled={submitting} className="space-y-3">
+          <fieldset disabled={submitting} className="space-y-4">
             {fields.map(({ name, label, hint, ...props }) => {
               const id = `forgot-${name}`;
               const message = fieldError(name);
               return (
                 <div key={name}>
-                  <label htmlFor={id} className="mb-1 block text-[13px]">{label}</label>
+                  <label htmlFor={id} className="field-label">{label}</label>
                   <input
                     id={id}
                     name={name}
@@ -117,13 +116,13 @@ export default function ForgotPasswordDialog({ initialUsername = "", onClose, on
                     onChange={(event) => set(name, event.target.value)}
                     aria-invalid={Boolean(message)}
                     aria-describedby={message ? `${id}-error` : hint ? `${id}-hint` : undefined}
-                    className={inputClass}
+                    className="field-input"
                     {...props}
                   />
                   {message ? (
-                    <p id={`${id}-error`} className="mt-1 text-xs text-red-700">{message}</p>
+                    <p id={`${id}-error`} className="field-error">{message}</p>
                   ) : hint ? (
-                    <p id={`${id}-hint`} className="mt-1 text-[11px] text-slate-500">{hint}</p>
+                    <p id={`${id}-hint`} className="field-hint">{hint}</p>
                   ) : null}
                 </div>
               );
@@ -131,21 +130,21 @@ export default function ForgotPasswordDialog({ initialUsername = "", onClose, on
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="flex items-center gap-1 text-xs text-[#003e30] underline"
+              className="btn btn-ghost btn-sm -ml-3"
             >
               {showPassword ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
               {showPassword ? "Sembunyikan password" : "Tampilkan password"}
             </button>
           </fieldset>
           {error && !error.field && (
-            <p role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-xs text-red-800">{error.message}</p>
+            <p role="alert" className="alert alert-error mt-4">{error.message}</p>
           )}
           {error?.field && <p role="alert" className="sr-only">{error.message}</p>}
-          <div className="mt-5 flex justify-end gap-2">
-            <button type="button" disabled={submitting} onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-sm disabled:opacity-50">
+          <div className="mt-6 flex justify-end gap-2 border-t border-stone-100 pt-4">
+            <button type="button" disabled={submitting} onClick={onClose} className="btn btn-secondary">
               Batal
             </button>
-            <button type="submit" disabled={submitting} className="flex items-center gap-2 rounded-md bg-[#003e30] px-4 py-2 text-sm text-white hover:bg-[#005343] disabled:opacity-60">
+            <button type="submit" disabled={submitting} className="btn btn-primary">
               {submitting && <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />}
               {submitting ? "Memproses..." : "Reset password"}
             </button>

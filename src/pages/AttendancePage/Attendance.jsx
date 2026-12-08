@@ -6,6 +6,7 @@ import {
   getAttendanceError,
 } from "../../services/attendance.js";
 import { createCardReader, CARD_READER_DEFAULTS } from "../../services/cardReader.js";
+import { PageHeader, StatStrip } from "../../components/ui.jsx";
 
 const clockFormat = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
@@ -142,92 +143,106 @@ export default function Attendance() {
 
   const failed = Boolean(latest && !latest.ok && !processing);
 
-  // Ringkas: header satu baris, tombol mode, panel status horizontal, lalu daftar hasil tap.
+  // Stasiun absensi: jam + mode masuk/pulang, panel tap kartu, lalu daftar hasil tap.
   return (
-    <section aria-labelledby="attendance-title" className="pb-2 text-[#003D32]">
-      <div className="flex items-center justify-between gap-2 rounded-[20px] px-4 py-3 shadow-[0_3px_5px_rgba(0,0,0,0.3),inset_0_4px_2px_rgba(0,0,0,0.4)]">
+    <section aria-labelledby="attendance-title">
+      <PageHeader
+        id="attendance-title"
+        eyebrow="Harian"
+        title="Absensi"
+        description={dateFormat.format(now)}
+        actions={(
+          <p className="flex items-center gap-2 text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink md:text-[40px]">
+            <Clock3 size={22} aria-hidden="true" className="text-stone-400" />
+            <time dateTime={now.toISOString()}>{clockFormat.format(now)}</time>
+          </p>
+        )}
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          <h1 id="attendance-title" className="text-[22px] font-bold leading-tight tracking-tight [text-shadow:1px_2px_3px_rgba(0,0,0,0.35)]">
-            Absensi
-          </h1>
-          <p className="truncate text-[10px]">{dateFormat.format(now)}</p>
-        </div>
-        <p className="flex shrink-0 items-center gap-1 rounded-full bg-[#003D32] px-2.5 py-1 text-[13px] font-semibold tabular-nums text-white">
-          <Clock3 size={13} aria-hidden="true" />
-          <time dateTime={now.toISOString()}>{clockFormat.format(now)}</time>
-        </p>
-      </div>
-
-      <div className="mx-4 mt-3 md:mx-auto md:max-w-md">
-        <div role="group" aria-label="Jenis absensi" className="grid grid-cols-2 gap-2">
-          {ATTENDANCE_TYPES.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={kind === value}
-              onClick={() => setKind(value)}
-              className={`min-h-10 rounded-lg border-2 border-[#003D32] px-2 py-2 text-[13px] font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${kind === value ? "bg-[#003D32] text-white" : "bg-white text-[#003D32] hover:bg-emerald-50"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div
-          aria-busy={processing}
-          className={`mt-3 flex items-center gap-3 rounded-xl border-2 p-3 ${failed ? "border-red-700 bg-red-50" : "border-[#003D32] bg-[#003D32] text-white"}`}
-        >
-          <div aria-hidden="true" className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${failed ? "bg-red-700 text-white" : "bg-white/10"}`}>
-            {processing ? (
-              <LoaderCircle size={30} className="animate-spin" />
-            ) : !latest ? (
-              <div className="h-10 w-10"><ScannerIllustration /></div>
-            ) : latest.ok ? (
-              <Check size={32} strokeWidth={1.75} />
-            ) : (
-              <X size={30} strokeWidth={1.75} />
-            )}
+          <div role="group" aria-label="Jenis absensi" className="grid grid-cols-2 gap-1 rounded-xl border border-stone-200 bg-white p-1">
+            {ATTENDANCE_TYPES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={kind === value}
+                onClick={() => setKind(value)}
+                className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-500 focus-visible:ring-offset-1 ${kind === value ? "bg-school-900 text-white" : "text-stone-600 hover:bg-stone-50 hover:text-ink"}`}
+              >
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${value === "pulang" ? "bg-marigold-400" : kind === value ? "bg-school-300" : "bg-school-600"}`} />
+                {label}
+              </button>
+            ))}
           </div>
-          <div className="min-w-0 flex-1">
-            <p aria-live="polite" className={`text-[17px] font-semibold leading-tight ${failed ? "text-red-800" : ""}`}>{status}</p>
-            <p className={`mt-0.5 text-[11px] ${failed ? "text-red-800" : "text-emerald-50/90"}`}>
-              Mode <strong>{kindLabel}</strong> · siswa berikutnya bisa langsung tap
+
+          <div
+            aria-busy={processing}
+            className={`panel mt-4 flex flex-col items-center px-6 py-10 text-center md:py-14 ${failed ? "border-red-200 bg-red-50/60" : latest?.ok && !processing ? "border-school-200" : ""}`}
+          >
+            <div
+              aria-hidden="true"
+              className={`flex h-20 w-20 items-center justify-center rounded-2xl ${failed ? "bg-red-100 text-red-700" : latest?.ok && !processing ? "bg-school-100 text-school-800" : "bg-stone-100 text-stone-500"}`}
+            >
+              {processing ? (
+                <LoaderCircle size={34} className="animate-spin" />
+              ) : !latest ? (
+                <div className="h-11 w-11"><ScannerIllustration /></div>
+              ) : latest.ok ? (
+                <Check size={36} strokeWidth={2} />
+              ) : (
+                <X size={34} strokeWidth={2} />
+              )}
+            </div>
+            <p aria-live="polite" className={`mt-5 text-xl font-bold tracking-[-0.01em] md:text-2xl ${failed ? "text-red-800" : "text-ink"}`}>{status}</p>
+            <p className={`mt-1.5 text-[13px] ${failed ? "text-red-800" : "text-stone-500"}`}>
+              Mode <strong className={kind === "pulang" ? "text-marigold-700" : "text-school-800"}>{kindLabel}</strong> · siswa berikutnya bisa langsung tap
             </p>
           </div>
         </div>
 
-        <dl className="mt-2 grid grid-cols-2 gap-2 text-center text-[11px]">
-          <div className="rounded-lg bg-emerald-50 py-1">
-            <dt className="text-slate-600">Berhasil sesi ini</dt>
-            <dd className="text-[15px] font-bold tabular-nums">{tally.ok}</dd>
-          </div>
-          <div className="rounded-lg bg-red-50 py-1">
-            <dt className="text-slate-600">Gagal sesi ini</dt>
-            <dd className="text-[15px] font-bold tabular-nums text-red-800">{tally.failed}</dd>
-          </div>
-        </dl>
+        <aside className="min-w-0">
+          <StatStrip
+            items={[
+              { label: "Berhasil sesi ini", value: tally.ok },
+              { label: "Gagal sesi ini", value: tally.failed },
+            ]}
+          />
 
-        {log.length > 0 && (
-          <ol aria-label="Hasil tap terakhir" className="mt-3 space-y-1.5 text-left">
-            {log.map((entry, index) => (
-              <li
-                key={entry.id}
-                role={index === 0 ? (entry.ok ? "status" : "alert") : undefined}
-                className={`rounded-lg px-3 py-2 text-xs leading-snug ${entry.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"} ${index === 0 ? "" : "opacity-70"}`}
-              >
-                <p className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    {entry.ok ? (typeof entry.name === "string" ? entry.name : entry.action) : "Gagal"}
-                  </span>
-                  <time dateTime={entry.at.toISOString()} className="shrink-0 tabular-nums">
-                    {timeFormat.format(entry.at)}
-                  </time>
-                </p>
-                <p className="mt-0.5">{entry.ok ? `${entry.action} — ${entry.message}` : entry.message}</p>
-              </li>
-            ))}
-          </ol>
-        )}
+          <div className="panel mt-4 overflow-hidden">
+            <h2 className="section-title border-b border-stone-100 px-4 py-3">Hasil tap terakhir</h2>
+            {log.length > 0 ? (
+              <ol aria-label="Hasil tap terakhir" className="divide-y divide-stone-100 text-left">
+                {log.map((entry, index) => (
+                  <li
+                    key={entry.id}
+                    role={index === 0 ? (entry.ok ? "status" : "alert") : undefined}
+                    className={`px-4 py-3 ${index === 0 ? "" : "opacity-75"}`}
+                  >
+                    <p className="flex items-center justify-between gap-2">
+                      <span className={`min-w-0 break-words text-sm font-semibold ${entry.ok ? "text-ink" : "text-red-800"}`}>
+                        {entry.ok ? (typeof entry.name === "string" ? entry.name : entry.action) : "Gagal"}
+                      </span>
+                      <time dateTime={entry.at.toISOString()} className="shrink-0 text-xs tabular-nums text-stone-500">
+                        {timeFormat.format(entry.at)}
+                      </time>
+                    </p>
+                    <p className={`mt-0.5 text-[13px] leading-snug ${entry.ok ? "text-stone-500" : "text-red-700"}`}>
+                      {entry.ok ? (
+                        <>
+                          <span className={`status-dot mr-1 align-middle ${entry.action === "Absen pulang" ? "text-marigold-700" : "text-school-700"}`}>{entry.action}</span>
+                          — {entry.message}
+                        </>
+                      ) : entry.message}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="px-4 py-6 text-center text-[13px] text-stone-500">Belum ada kartu yang ditempelkan.</p>
+            )}
+          </div>
+        </aside>
       </div>
     </section>
   );
@@ -238,20 +253,21 @@ function ScannerIllustration() {
     <svg
       viewBox="0 0 240 240"
       fill="none"
-      className="h-full w-full text-white"
+      className="h-full w-full"
       aria-hidden="true"
     >
       <path
         d="M35 80V42a7 7 0 0 1 7-7h38M160 35h38a7 7 0 0 1 7 7v38M205 160v38a7 7 0 0 1-7 7h-38M80 205H42a7 7 0 0 1-7-7v-38"
         stroke="currentColor"
-        strokeWidth="15"
+        strokeWidth="13"
+        strokeLinecap="round"
       />
       <path
         d="M65 95V65h110v30M65 145v30h110v-30"
         stroke="currentColor"
-        strokeWidth="13"
+        strokeWidth="11"
       />
-      <path d="M22 120h196" stroke="currentColor" strokeWidth="17" />
+      <path d="M22 120h196" stroke="currentColor" strokeWidth="13" strokeLinecap="round" />
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, LoaderCircle, RefreshCw, Search, UserRound } from "lucide-react";
+import { CalendarX2, Search } from "lucide-react";
 import {
   attendanceHistoryApi,
   getHistoryError,
@@ -11,6 +11,16 @@ import {
   shiftHistoryDate,
   startOfHistoryWeek,
 } from "../../services/attendanceHistory.js";
+import {
+  Avatar,
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  RequestError,
+  SearchInput,
+  StatStrip,
+} from "../../components/ui.jsx";
 
 const longDate = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -25,8 +35,6 @@ const toDate = (value) => new Date(`${value}T12:00:00+07:00`);
 const initialHistory = {
   items: [], recap: null, loading: true, error: null, currentPage: 1, lastPage: 1, offset: 0, total: null, key: "",
 };
-const inputClass =
-  "h-9 w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 text-[12px] font-semibold text-[#003D32] outline-none [color-scheme:light] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 disabled:opacity-60";
 
 function presets(today) {
   return [
@@ -109,60 +117,46 @@ export default function AttendanceHistory() {
   }
 
   return (
-    <section aria-labelledby="attendance-history-title" className="text-[#003D32]">
-      <header className="rounded-[24px] bg-white px-2 pb-3 pt-4 text-center shadow-[0_3px_5px_rgba(0,0,0,0.3),inset_0_4px_2px_rgba(0,0,0,0.4)] min-[380px]:px-4">
-        <p className="text-[10px]">
-          <time dateTime={`${filters.dari}/${filters.sampai}`}>{dateLabel}</time>
-        </p>
-        <h1
-          id="attendance-history-title"
-          className="text-[25px] font-bold leading-tight tracking-tight min-[380px]:text-[30px] [text-shadow:2px_3px_4px_rgba(0,0,0,0.4)]"
-        >
-          Riwayat Absensi
-        </h1>
-        <p className="mt-1 text-[10px] leading-snug min-[380px]:text-[11px]">
-          Cari murid, pilih kelas dan rentang tanggal untuk melihat berapa kali hadir
-        </p>
-      </header>
+    <section aria-labelledby="attendance-history-title">
+      <PageHeader
+        id="attendance-history-title"
+        eyebrow={<time dateTime={`${filters.dari}/${filters.sampai}`}>{dateLabel}</time>}
+        title="Riwayat Absensi"
+        description="Cari murid, pilih kelas dan rentang tanggal untuk melihat berapa kali hadir."
+      />
 
-      <div role="search" aria-label="Filter riwayat absensi" className="space-y-2 px-4 pb-3 pt-4">
-        <div>
-          <label htmlFor="history-search" className="mb-1 block text-[12px] font-bold">Cari murid</label>
-          <div className="relative">
-            <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5" />
-            <input
+      <div role="search" aria-label="Filter riwayat absensi" className="panel mb-4 p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <label htmlFor="history-search" className="field-label">Cari murid</label>
+            <SearchInput
+              icon={Search}
               id="history-search"
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Nama atau NIS murid..."
+              placeholder="Nama atau NIS murid…"
               autoComplete="off"
               maxLength={100}
               aria-invalid={Boolean(fieldError("search"))}
-              className={`${inputClass} pl-8 font-normal`}
             />
           </div>
-        </div>
-        <div>
-          <label htmlFor="history-class" className="mb-1 block text-[12px] font-bold">Kelas</label>
-          <div className="relative">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <label htmlFor="history-class" className="field-label">Kelas</label>
             <select
               id="history-class"
               value={filters.id_kelas}
               disabled={classes.loading || classes.items.length === 0}
               onChange={(event) => changeFilter("id_kelas", event.target.value)}
               aria-invalid={Boolean(fieldError("id_kelas"))}
-              className={`${inputClass} appearance-none pr-6`}
+              className="field-input"
             >
               <option value="">{classes.loading ? "Memuat kelas..." : "Semua kelas"}</option>
               {classes.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-2 top-2.5" />
           </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="history-from" className="mb-1 block text-[12px] font-bold">Dari tanggal</label>
+            <label htmlFor="history-from" className="field-label">Dari tanggal</label>
             <input
               id="history-from"
               type="date"
@@ -171,11 +165,11 @@ export default function AttendanceHistory() {
               max={today}
               onChange={(event) => changeDate("dari", event.target.value)}
               aria-invalid={Boolean(fieldError("dari"))}
-              className={inputClass}
+              className="field-input px-2.5 [color-scheme:light]"
             />
           </div>
           <div>
-            <label htmlFor="history-to" className="mb-1 block text-[12px] font-bold">Sampai tanggal</label>
+            <label htmlFor="history-to" className="field-label">Sampai tanggal</label>
             <input
               id="history-to"
               type="date"
@@ -184,146 +178,149 @@ export default function AttendanceHistory() {
               max={today}
               onChange={(event) => changeDate("sampai", event.target.value)}
               aria-invalid={Boolean(fieldError("sampai"))}
-              className={inputClass}
+              className="field-input px-2.5 [color-scheme:light]"
             />
           </div>
         </div>
-        <div role="group" aria-label="Pilih rentang cepat" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Pilih rentang cepat" className="mt-3 flex flex-wrap gap-1.5">
           {presets(today).map((item) => (
             <button
               key={item.key}
               type="button"
               aria-pressed={activePreset === item.key}
               onClick={() => setFilters((previous) => ({ ...previous, dari: item.dari, sampai: item.sampai, page: 1 }))}
-              className="rounded-full border border-[#003D32] px-3 py-1 text-[11px] font-semibold transition aria-[pressed=true]:bg-[#003D32] aria-[pressed=true]:text-white hover:bg-emerald-50 aria-[pressed=true]:hover:bg-[#003D32]"
+              className="h-8 rounded-full border border-stone-300 bg-white px-3.5 text-[13px] font-semibold text-stone-600 transition hover:border-stone-400 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-500 aria-[pressed=true]:border-school-900 aria-[pressed=true]:bg-school-900 aria-[pressed=true]:text-white"
             >
               {item.label}
             </button>
           ))}
         </div>
         {(fieldError("dari") || fieldError("sampai") || fieldError("search")) && (
-          <p role="alert" className="text-xs text-red-700">{fieldError("dari") || fieldError("sampai") || fieldError("search")}</p>
+          <p role="alert" className="field-error">{fieldError("dari") || fieldError("sampai") || fieldError("search")}</p>
         )}
       </div>
 
-      <div className="px-3">
-        {classes.error && (
-          <RequestError error={classes.error} onRetry={() => setClassesRevision((value) => value + 1)} />
-        )}
-        {visible.loading ? (
-          <p role="status" className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
-            <LoaderCircle size={15} className="animate-spin" />
-            Memuat riwayat absensi...
-          </p>
-        ) : visible.error && !visible.error.fields?.dari && !visible.error.fields?.sampai && !visible.error.fields?.search ? (
-          <RequestError error={visible.error} onRetry={() => setHistoryRevision((value) => value + 1)} />
-        ) : visible.error ? null : (
-          <>
-            {showRecap && <RecapSection recap={recap} />}
-            <h2 className="mb-1 mt-3 px-1 text-[13px] font-bold">
-              Catatan absensi{visible.total != null ? ` (${visible.total.toLocaleString("id-ID")})` : ""}
+      {classes.error && (
+        <RequestError className="mb-4" message={classes.error.message} onRetry={() => setClassesRevision((value) => value + 1)} />
+      )}
+      {visible.loading ? (
+        <div className="panel">
+          <LoadingState label="Memuat riwayat absensi..." />
+        </div>
+      ) : visible.error && !visible.error.fields?.dari && !visible.error.fields?.sampai && !visible.error.fields?.search ? (
+        <RequestError message={visible.error.message} onRetry={() => setHistoryRevision((value) => value + 1)} />
+      ) : visible.error ? null : (
+        <>
+          {showRecap && <RecapSection recap={recap} />}
+          <div className="panel overflow-hidden">
+            <h2 className="section-title border-b border-stone-100 px-4 py-3">
+              Catatan absensi{visible.total != null ? <span className="ml-1.5 font-medium tabular-nums text-stone-400">({visible.total.toLocaleString("id-ID")})</span> : ""}
             </h2>
             {visible.items.length === 0 ? (
-              <p role="status" className="px-3 py-6 text-center text-xs text-slate-500">
-                {filters.search
-                  ? "Belum ada catatan absensi untuk murid ini pada rentang tanggal tersebut."
-                  : "Belum ada riwayat absensi untuk kelas dan tanggal ini."}
-              </p>
+              <EmptyState icon={CalendarX2} title={filters.search
+                ? "Belum ada catatan absensi untuk murid ini pada rentang tanggal tersebut."
+                : "Belum ada riwayat absensi untuk kelas dan tanggal ini."}
+              />
             ) : (
-              <table className="w-full table-fixed border-separate border-spacing-y-1.5 text-left text-[12px] text-black min-[380px]:text-[13px]">
+              <table className="w-full table-fixed text-left text-sm text-ink">
                 <caption className="sr-only">Catatan absensi, {dateLabel}</caption>
                 <colgroup>
-                  <col className="w-[9%]" />
-                  <col className="w-[41%]" />
-                  <col className="w-[30%]" />
-                  <col className="w-[20%]" />
+                  <col className="w-10 md:w-14" />
+                  <col />
+                  <col className="w-[34%] md:w-[28%]" />
+                  <col className="w-[22%] md:w-[16%]" />
                 </colgroup>
-                <thead className="text-[11px] text-[#003D32]">
+                <thead className="border-b border-stone-100 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500">
                   <tr>
-                    <th scope="col" aria-label="Nomor">No.</th>
-                    <th scope="col">Nama siswa</th>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col" className="pr-1 text-right">Status</th>
+                    <th scope="col" aria-label="Nomor" className="py-2 pl-4 font-semibold">No.</th>
+                    <th scope="col" className="py-2 pr-3 font-semibold">Nama siswa</th>
+                    <th scope="col" className="py-2 pr-3 font-semibold">Tanggal</th>
+                    <th scope="col" className="py-2 pr-4 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-stone-100">
                   {visible.items.map((record, index) => {
                     const row = getHistoryRow(record);
                     const times = getHistoryTimes(record);
                     return (
-                      <tr key={`${row.id || visible.currentPage}-${index}`}>
-                        <td className="py-1 pl-1 align-top">{visible.offset + index + 1}.</td>
-                        <td className="break-words py-1 pr-2 align-top">
-                          {row.name}
-                          <span className="block text-[10px] text-slate-500">{row.className}</span>
+                      <tr key={`${row.id || visible.currentPage}-${index}`} className="align-top transition-colors hover:bg-stone-50/70">
+                        <td className="py-3 pl-4 text-[13px] tabular-nums text-stone-400">{visible.offset + index + 1}.</td>
+                        <td className="break-words py-3 pr-3">
+                          <span className="font-semibold">{row.name}</span>
+                          <span className="block text-[13px] text-stone-500">{row.className}</span>
                         </td>
-                        <td className="py-1 pr-1 align-top text-[11px]">
+                        <td className="py-3 pr-3 text-[13px]">
                           {isValidHistoryDate(times.date) ? shortDate.format(toDate(times.date)) : "—"}
-                          <span className="block text-[10px] tabular-nums text-slate-500">
-                            {times.checkIn || "—"}{times.checkOut ? `–${times.checkOut}` : ""}
+                          <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs font-semibold tabular-nums">
+                            <span className="text-school-700">{times.checkIn || "—"}</span>
+                            {times.checkOut && <span className="text-marigold-700">{times.checkOut}</span>}
                           </span>
                         </td>
-                        <td className="break-words py-1 pr-1 text-right align-top">{row.status}</td>
+                        <td className="py-3 pr-4 text-right">
+                          <span className={`status-dot justify-end break-words ${statusTone[row.status] ?? "text-stone-600"}`}>{row.status}</span>
+                        </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             )}
-            {visible.lastPage > 1 && (
-              <nav aria-label="Halaman riwayat absensi" className="mt-4 flex items-center justify-between gap-2 text-[11px]">
-                <button
-                  type="button"
-                  disabled={visible.currentPage <= 1}
-                  onClick={() => setFilters((previous) => ({ ...previous, page: visible.currentPage - 1 }))}
-                  className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-                >
-                  Sebelumnya
-                </button>
-                <span>Halaman {visible.currentPage} / {visible.lastPage}</span>
-                <button
-                  type="button"
-                  disabled={visible.currentPage >= visible.lastPage}
-                  onClick={() => setFilters((previous) => ({ ...previous, page: visible.currentPage + 1 }))}
-                  className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-                >
-                  Berikutnya
-                </button>
-              </nav>
-            )}
-          </>
-        )}
-      </div>
+          </div>
+          {visible.lastPage > 1 && (
+            <Pagination
+              label="Halaman riwayat absensi"
+              page={visible.currentPage}
+              lastPage={visible.lastPage}
+              onPrevious={() => setFilters((previous) => ({ ...previous, page: visible.currentPage - 1 }))}
+              onNext={() => setFilters((previous) => ({ ...previous, page: visible.currentPage + 1 }))}
+            />
+          )}
+        </>
+      )}
     </section>
   );
 }
+
+// Warna status kehadiran: hadir hijau sekolah, terlambat kuning, alpa merah.
+const statusTone = {
+  Hadir: "text-school-700",
+  Terlambat: "text-marigold-700",
+  Izin: "text-stone-600",
+  Sakit: "text-stone-600",
+  Alpa: "text-red-700",
+};
 
 function RecapSection({ recap }) {
   const base = recap.recordedDays || 0;
   const days = recap.days ?? (recap.dari && recap.sampai ? historyDayCount(recap.dari, recap.sampai) : null);
   return (
-    <section aria-labelledby="history-recap-title" className="rounded-xl border border-[#003D32] bg-[#005343] p-3 text-white">
-      <h2 id="history-recap-title" className="text-[13px] font-bold">Rekap kehadiran</h2>
-      <p className="text-[10px] text-emerald-50/90">
-        {days != null ? `${days} hari dipilih · ` : ""}{base} hari ada catatan absensi di sekolah
-      </p>
+    <section aria-labelledby="history-recap-title" className="mb-4">
+      <h2 id="history-recap-title" className="section-title mb-2">Rekap kehadiran</h2>
+      <StatStrip
+        className="mb-3"
+        items={[
+          { label: "Hari dipilih", value: days != null ? days : "—" },
+          { label: "Hari ada absensi", value: base, hint: "Catatan absensi di sekolah" },
+        ]}
+      />
+      <div className="panel overflow-hidden">
       {recap.students.length === 0 ? (
-        <p className="mt-2 text-xs">Tidak ada murid yang cocok dengan filter.</p>
+        <p className="px-4 py-4 text-[13px] text-stone-500">Tidak ada murid yang cocok dengan filter.</p>
       ) : (
-        <ul aria-label="Jumlah hadir per murid" className="mt-2 space-y-1.5">
+        <ul aria-label="Jumlah hadir per murid" className="grid divide-y divide-stone-100 md:grid-cols-2 md:gap-x-8 md:divide-y-0 md:px-4">
           {recap.students.map((student) => {
             const percent = base > 0 ? Math.min(100, Math.round((student.present / base) * 100)) : 0;
             return (
-              <li key={student.id || student.name} className="rounded-lg bg-white px-2.5 py-2 text-[#003D32]">
-                <div className="flex items-start gap-2">
-                  <UserRound size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <li key={student.id || student.name} className="px-4 py-3 md:border-b md:border-stone-100 md:px-0">
+                <div className="flex items-center gap-3">
+                  <Avatar name={student.name} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-[12px] font-bold leading-tight">{student.name}</p>
-                    <p className="text-[10px] text-slate-500">{student.className}</p>
+                    <p className="break-words text-sm font-semibold leading-tight">{student.name}</p>
+                    <p className="text-[13px] text-stone-500">{student.className}</p>
                   </div>
-                  <p className="shrink-0 text-right text-[12px] font-bold leading-tight">
+                  <p className="shrink-0 text-right text-sm font-bold tabular-nums leading-tight">
                     {student.present}× hadir
-                    {base > 0 && <span className="block text-[10px] font-normal text-slate-500">dari {base} hari</span>}
+                    {base > 0 && <span className="block text-xs font-medium text-stone-500">dari {base} hari</span>}
                   </p>
                 </div>
                 {base > 0 && (
@@ -333,9 +330,9 @@ function RecapSection({ recap }) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={percent}
-                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-emerald-100"
+                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"
                   >
-                    <div className={`h-full rounded-full ${percent >= 75 ? "bg-emerald-600" : percent >= 50 ? "bg-amber-500" : "bg-red-600"}`} style={{ width: `${percent}%` }} />
+                    <div className={`h-full rounded-full ${percent >= 75 ? "bg-school-600" : percent >= 50 ? "bg-marigold-400" : "bg-red-600"}`} style={{ width: `${percent}%` }} />
                   </div>
                 )}
               </li>
@@ -344,22 +341,11 @@ function RecapSection({ recap }) {
         </ul>
       )}
       {recap.total > recap.students.length && (
-        <p className="mt-2 text-[10px] text-emerald-50/90">
+        <p className="border-t border-stone-100 px-4 py-2.5 text-xs text-stone-500">
           Menampilkan {recap.students.length} dari {recap.total} murid. Persempit dengan kelas atau nama.
         </p>
       )}
+      </div>
     </section>
-  );
-}
-
-function RequestError({ error, onRetry }) {
-  return (
-    <div role="alert" className="mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-      <p className="flex-1 leading-relaxed">{error.message}</p>
-      <button type="button" onClick={onRetry} className="flex shrink-0 items-center gap-1 rounded p-1 hover:bg-amber-100">
-        <RefreshCw size={13} />
-        Coba lagi
-      </button>
-    </div>
   );
 }

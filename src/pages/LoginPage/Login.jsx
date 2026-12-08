@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, MapPin } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { APP_ROUTES } from "../../routes.js";
 import {
   authApi,
@@ -13,7 +13,7 @@ import ForgotPasswordDialog from "./ForgotPasswordDialog.jsx";
 
 // EDIT DI SINI: teks dan lokasi gambar pada halaman login.
 const LOGIN_CONTENT = {
-  title: "Selamat Datang",
+  title: "Selamat datang",
   schoolName: "SMK Dharma Karya",
   logo: `${import.meta.env.BASE_URL}logodhakar.png`,
   background: `${import.meta.env.BASE_URL}bglogin.png`,
@@ -138,304 +138,291 @@ export default function Login({ isRegister = false, onNavigate, onSuccess }) {
   }
 
   return (
-    // HP: banner di atas + kartu form. Tablet/desktop (md): dua kolom, banner kiri setinggi layar, form kanan.
-    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#babfbc] sm:min-h-[860px] sm:shadow-2xl md:min-h-dvh md:max-w-none md:flex-row md:bg-white md:shadow-none">
-      {/* EDIT BANNER: tinggi, overlay warna, logo, dan judul sistem. */}
+    // HP: foto sekolah ringkas di atas + form. Desktop (lg): dua kolom, foto kiri setinggi layar, form kanan.
+    <main className="flex min-h-dvh w-full flex-col bg-white text-ink lg:flex-row">
+      {/* EDIT BANNER: foto, warna overlay, logo, dan judul sistem. */}
       <header
         aria-label="Sistem Absensi Digital"
-        className="relative aspect-[1.58/1] w-full shrink-0 overflow-hidden rounded-b-2xl bg-[#00645f] md:aspect-auto md:min-h-dvh md:w-1/2 md:rounded-none lg:w-3/5"
+        className="relative h-[220px] w-full shrink-0 overflow-hidden bg-school-950 sm:h-[260px] lg:sticky lg:top-0 lg:h-dvh lg:w-[46%] xl:w-1/2"
       >
         <img
           src={LOGIN_CONTENT.background}
           alt="Ilustrasi lingkungan sekolah"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-[#006b66]/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#003e35]/90 via-[#003e35]/10 to-transparent" />
+        <div className="absolute inset-0 bg-school-950/75" />
 
-        <div className="absolute inset-x-[10%] top-[17%] flex items-center gap-3 md:top-1/2 md:-translate-y-1/2 md:gap-6">
-          <img
-            src={LOGIN_CONTENT.logo}
-            alt={`Logo ${LOGIN_CONTENT.schoolName}`}
-            className="w-[42%] shrink-0 object-contain md:w-[38%] md:max-w-[260px]"
-          />
-          <div className="min-w-0 text-white">
-            <p
-              className="text-[clamp(25px,8.5vw,38px)] leading-[1.02] drop-shadow-md md:text-[clamp(38px,4.5vw,64px)]"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-            >
-              <span className="block italic">SISTEM</span>
-              <span className="block">ABSENSI</span>
-              <span className="block">DIGITAL</span>
-            </p>
-            <p className="mt-1.5 flex items-center gap-1 whitespace-nowrap text-[clamp(8px,2.4vw,10px)] md:mt-3 md:text-sm">
-              <MapPin size={10} aria-hidden="true" /> {LOGIN_CONTENT.schoolName}
+        <div className="relative flex h-full flex-col justify-between p-5 text-white sm:p-8 lg:p-12">
+          <div className="flex items-center gap-3">
+            <img
+              src={LOGIN_CONTENT.logo}
+              alt={`Logo ${LOGIN_CONTENT.schoolName}`}
+              className="h-11 w-11 shrink-0 object-contain lg:h-14 lg:w-14"
+            />
+            <div className="leading-tight">
+              <p className="text-[15px] font-bold lg:text-lg">{LOGIN_CONTENT.schoolName}</p>
+              <p className="text-xs text-school-200 lg:text-sm">Sistem Absensi Digital</p>
+            </div>
+          </div>
+
+          <div>
+            <span aria-hidden="true" className="mb-4 block h-1 w-10 rounded-full bg-marigold-400" />
+            <p className="max-w-md text-[22px] font-bold leading-tight tracking-[-0.02em] sm:text-[28px] lg:text-[40px]">
+              Absensi siswa dengan tap kartu, tercatat rapi setiap hari.
             </p>
           </div>
         </div>
       </header>
 
-      {/* EDIT PANEL: ukuran kartu putih dan tulisan Selamat Datang. */}
+      {/* EDIT PANEL: judul dan form. */}
       <section
         aria-labelledby="login-title"
-        className="relative z-10 mx-3 -mt-10 flex min-h-[530px] flex-1 flex-col rounded-t-[28px] bg-white shadow-[0_0_7px_rgba(0,0,0,0.35)] md:m-0 md:min-h-dvh md:justify-center md:overflow-y-auto md:rounded-none md:py-10 md:shadow-none"
+        className="relative z-10 -mt-4 flex flex-1 flex-col rounded-t-2xl bg-white px-5 pb-10 pt-7 sm:px-8 lg:mt-0 lg:items-center lg:justify-center lg:rounded-none lg:px-12 lg:py-12"
       >
-        <h1
-          id="login-title"
-          className="rounded-t-[26px] bg-white px-3 py-4 text-center text-[clamp(29px,8.5vw,42px)] font-bold leading-tight tracking-[-0.8px] text-black shadow-[0_5px_8px_rgba(0,0,0,0.22)] md:mx-auto md:w-full md:max-w-md md:shadow-none"
-        >
-          {isRegister ? "Selamat Datang" : LOGIN_CONTENT.title}
-        </h1>
+        <div className="mx-auto w-full max-w-[400px]">
+          <h1
+            id="login-title"
+            className="text-[26px] font-bold leading-tight tracking-[-0.02em] lg:text-[30px]"
+          >
+            {LOGIN_CONTENT.title}
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            {isRegister
+              ? "Isi data di bawah ini sesuai identitas sekolah Anda."
+              : "Masuk untuk mencatat dan memantau absensi."}
+          </p>
 
-        {/* EDIT FORM: jarak field, pilihan akun, input, dan tombol LOGIN. */}
-        <form
-          onSubmit={handleSubmit}
-          aria-busy={submitting}
-          className="flex flex-1 flex-col px-7 pb-20 pt-8 min-[390px]:px-9 md:mx-auto md:w-full md:max-w-md md:flex-none md:pb-8"
-        >
-          <fieldset disabled={submitting} className="min-w-0 space-y-5">
-            <div>
-              <p id="login-role-label" className="mb-3 text-[13px] text-black">
-                {isRegister ? "Daftar sebagai :" : "Log In sebagai :"}
-              </p>
-              <div
-                role="group"
-                aria-labelledby="login-role-label"
-                aria-describedby={
-                  error.fields.type ? "login-type-error" : undefined
-                }
-                className={`grid ${isRegister ? "grid-cols-2" : "grid-cols-2"} gap-1 rounded-[9px] bg-[#d9d9d9] p-1`}
-              >
-                {roles.map((role) => (
-                  <button
-                    key={role.value}
-                    type="button"
-                    aria-pressed={type === role.value}
-                    onClick={() => {
-                      setType(role.value);
-                      setError({ message: "", fields: {} });
-                    }}
-                    className={`h-8 rounded-[7px] border text-[12px] text-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1 ${
-                      type === role.value
-                        ? "border-[#009c87] bg-[#59c0b4] shadow-sm"
-                        : "border-transparent hover:bg-white/50"
-                    }`}
-                  >
-                    {role.label}
-                  </button>
-                ))}
-              </div>
-              {error.fields.type && (
-                <p id="login-type-error" className="mt-1 text-xs text-red-700">
-                  {error.fields.type}
-                </p>
-              )}
-            </div>
-
-            {isRegister && (
-              <RegistrationField
-                name="nama"
-                label="Nama lengkap :"
-                autoComplete="name"
-                value={nama}
-                onChange={setNama}
-                error={error.fields.nama}
-              />
-            )}
-
-            <div>
-              <label
-                htmlFor="login-username"
-                className="mb-2 block text-[13px] text-black"
-              >
-                Username :
-              </label>
-              <input
-                id="login-username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                required
-                autoCapitalize="none"
-                spellCheck={false}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                aria-invalid={Boolean(error.fields.username)}
-                aria-describedby={
-                  error.fields.username ? "login-username-error" : undefined
-                }
-                className="h-11 w-full rounded-md border border-transparent bg-[#eaeaea] px-3 text-sm text-slate-900 outline-none transition focus:border-[#009c87] focus:ring-2 focus:ring-[#59c0b4]/30"
-              />
-              {error.fields.username && (
-                <p
-                  id="login-username-error"
-                  className="mt-1 text-xs text-red-700"
-                >
-                  {error.fields.username}
-                </p>
-              )}
-            </div>
-
-            {isRegister && (
-              <RegistrationField
-                name="sn"
-                label="Nomor kartu (SN) :"
-                autoComplete="off"
-                value={sn}
-                onChange={setSn}
-                error={error.fields.sn}
-              />
-            )}
-
-            {requiresClass && (
+          {/* EDIT FORM: pilihan akun, input, dan tombol. */}
+          <form
+            onSubmit={handleSubmit}
+            aria-busy={submitting}
+            className="mt-7"
+          >
+            <fieldset disabled={submitting} className="min-w-0 space-y-5">
               <div>
-                <label htmlFor="register-id_kelas" className="mb-2 block text-[13px] text-black">
-                  Kelas :
-                </label>
-                <select
-                  id="register-id_kelas"
-                  name="id_kelas"
-                  required
-                  value={idKelas}
-                  disabled={classSelectionUnavailable}
-                  onChange={(event) => setIdKelas(event.target.value)}
-                  aria-invalid={Boolean(error.fields.id_kelas)}
-                  aria-describedby={error.fields.id_kelas ? "register-id_kelas-error" : undefined}
-                  className="h-11 w-full rounded-md border border-transparent bg-[#eaeaea] px-3 text-sm text-slate-900 outline-none transition focus:border-[#009c87] focus:ring-2 focus:ring-[#59c0b4]/30 disabled:opacity-60"
+                <p id="login-role-label" className="field-label">
+                  {isRegister ? "Daftar sebagai :" : "Log In sebagai :"}
+                </p>
+                <div
+                  role="group"
+                  aria-labelledby="login-role-label"
+                  aria-describedby={
+                    error.fields.type ? "login-type-error" : undefined
+                  }
+                  className="grid grid-cols-2 gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1"
                 >
-                  <option value="">{loadingClasses ? "Memuat kelas..." : "Pilih kelas"}</option>
-                  {classes.map((kelas) => <option key={kelas.id} value={kelas.id}>{kelas.name}</option>)}
-                </select>
-                {error.fields.id_kelas && (
-                  <p id="register-id_kelas-error" className="mt-1 text-xs text-red-700">{error.fields.id_kelas}</p>
-                )}
-                {classLoadError && (
-                  <div className="mt-2 text-xs text-red-700">
-                    <p role="alert">{classLoadError}</p>
-                    <button type="button" onClick={() => setClassRetryCount((count) => count + 1)} className="mt-1 rounded-sm text-school-900 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Coba lagi</button>
-                  </div>
-                )}
-                {!loadingClasses && !classLoadError && classes.length === 0 && (
-                  <p role="status" className="mt-1 text-xs text-slate-600">Belum ada kelas yang tersedia. Hubungi admin sekolah.</p>
+                  {roles.map((role) => (
+                    <button
+                      key={role.value}
+                      type="button"
+                      aria-pressed={type === role.value}
+                      onClick={() => {
+                        setType(role.value);
+                        setError({ message: "", fields: {} });
+                      }}
+                      className={`h-9 rounded-md text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-500 ${
+                        type === role.value
+                          ? "bg-white text-school-900 shadow-card ring-1 ring-stone-200"
+                          : "text-stone-500 hover:text-ink"
+                      }`}
+                    >
+                      {role.label}
+                    </button>
+                  ))}
+                </div>
+                {error.fields.type && (
+                  <p id="login-type-error" className="field-error">
+                    {error.fields.type}
+                  </p>
                 )}
               </div>
-            )}
 
-            <div>
-              <label
-                htmlFor="login-password"
-                className="mb-2 block text-[13px] text-black"
-              >
-                Password :
-              </label>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete={isRegister ? "new-password" : "current-password"}
-                minLength={isRegister ? 8 : undefined}
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                aria-invalid={Boolean(error.fields.password)}
-                aria-describedby={
-                  error.fields.password ? "login-password-error" : undefined
-                }
-                className="h-11 w-full rounded-md border border-transparent bg-[#eaeaea] px-3 text-sm text-slate-900 outline-none transition focus:border-[#009c87] focus:ring-2 focus:ring-[#59c0b4]/30"
-              />
-              {error.fields.password && (
-                <p
-                  id="login-password-error"
-                  className="mt-1 text-xs text-red-700"
-                >
-                  {error.fields.password}
-                </p>
+              {isRegister && (
+                <RegistrationField
+                  name="nama"
+                  label="Nama lengkap :"
+                  autoComplete="name"
+                  value={nama}
+                  onChange={setNama}
+                  error={error.fields.nama}
+                />
               )}
-              {!isRegister && (
-                <div className="mt-2 text-right">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError({ message: "", fields: {} });
-                      setSuccess("");
-                      setForgotOpen(true);
-                    }}
-                    className="rounded-sm text-[12px] text-[#0000ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+
+              <div>
+                <label htmlFor="login-username" className="field-label">
+                  Username :
+                </label>
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  aria-invalid={Boolean(error.fields.username)}
+                  aria-describedby={
+                    error.fields.username ? "login-username-error" : undefined
+                  }
+                  className="field-input"
+                />
+                {error.fields.username && (
+                  <p id="login-username-error" className="field-error">
+                    {error.fields.username}
+                  </p>
+                )}
+              </div>
+
+              {isRegister && (
+                <RegistrationField
+                  name="sn"
+                  label="Nomor kartu (SN) :"
+                  autoComplete="off"
+                  value={sn}
+                  onChange={setSn}
+                  error={error.fields.sn}
+                />
+              )}
+
+              {requiresClass && (
+                <div>
+                  <label htmlFor="register-id_kelas" className="field-label">
+                    Kelas :
+                  </label>
+                  <select
+                    id="register-id_kelas"
+                    name="id_kelas"
+                    required
+                    value={idKelas}
+                    disabled={classSelectionUnavailable}
+                    onChange={(event) => setIdKelas(event.target.value)}
+                    aria-invalid={Boolean(error.fields.id_kelas)}
+                    aria-describedby={error.fields.id_kelas ? "register-id_kelas-error" : undefined}
+                    className="field-input"
                   >
-                    Lupa password?
-                  </button>
+                    <option value="">{loadingClasses ? "Memuat kelas..." : "Pilih kelas"}</option>
+                    {classes.map((kelas) => <option key={kelas.id} value={kelas.id}>{kelas.name}</option>)}
+                  </select>
+                  {error.fields.id_kelas && (
+                    <p id="register-id_kelas-error" className="field-error">{error.fields.id_kelas}</p>
+                  )}
+                  {classLoadError && (
+                    <div className="alert alert-error mt-2 items-center">
+                      <p role="alert" className="flex-1">{classLoadError}</p>
+                      <button type="button" onClick={() => setClassRetryCount((count) => count + 1)} className="btn btn-sm btn-secondary">Coba lagi</button>
+                    </div>
+                  )}
+                  {!loadingClasses && !classLoadError && classes.length === 0 && (
+                    <p role="status" className="field-hint">Belum ada kelas yang tersedia. Hubungi admin sekolah.</p>
+                  )}
                 </div>
               )}
-            </div>
 
-            {isRegister && (
-              <RegistrationField
-                name="password_confirmation"
-                label="Konfirmasi password :"
-                type="password"
-                autoComplete="new-password"
-                value={passwordConfirmation}
-                onChange={setPasswordConfirmation}
-                error={error.fields.password_confirmation}
-              />
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                  <label htmlFor="login-password" className="field-label mb-0">
+                    Password :
+                  </label>
+                  {!isRegister && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError({ message: "", fields: {} });
+                        setSuccess("");
+                        setForgotOpen(true);
+                      }}
+                      className="rounded-sm text-[13px] font-semibold text-school-700 hover:text-school-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-500"
+                    >
+                      Lupa password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  minLength={isRegister ? 8 : undefined}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  aria-invalid={Boolean(error.fields.password)}
+                  aria-describedby={
+                    error.fields.password ? "login-password-error" : undefined
+                  }
+                  className="field-input"
+                />
+                {error.fields.password ? (
+                  <p id="login-password-error" className="field-error">
+                    {error.fields.password}
+                  </p>
+                ) : isRegister ? (
+                  <p className="field-hint">Minimal 8 karakter.</p>
+                ) : null}
+              </div>
+
+              {isRegister && (
+                <RegistrationField
+                  name="password_confirmation"
+                  label="Konfirmasi password :"
+                  type="password"
+                  autoComplete="new-password"
+                  value={passwordConfirmation}
+                  onChange={setPasswordConfirmation}
+                  error={error.fields.password_confirmation}
+                />
+              )}
+            </fieldset>
+
+            {success && (
+              <p role="status" className="alert alert-success mt-5">
+                {success}
+              </p>
             )}
-          </fieldset>
 
-          {success && (
-            <p
-              role="status"
-              className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-800"
-            >
-              {success}
-            </p>
-          )}
+            {error.message && (
+              <p role="alert" className="alert alert-error mt-5">
+                {error.message}
+              </p>
+            )}
 
-          {error.message && (
-            <p
-              role="alert"
-              className="mt-4 rounded-md bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-800"
-            >
-              {error.message}
-            </p>
-          )}
-
-          <div className="mt-auto flex justify-center pt-24">
             <button
               type="submit"
               disabled={submitting || classSelectionUnavailable}
-              className="flex h-[42px] min-w-[145px] items-center justify-center gap-2 rounded-[5px] bg-[#003e30] px-6 text-base text-white transition hover:bg-[#005343] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009c87] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
-              style={{ fontFamily: '"Arial Narrow", Impact, sans-serif' }}
+              className="btn btn-primary btn-lg mt-7 w-full disabled:cursor-wait"
             >
               {submitting && (
                 <LoaderCircle
-                  size={16}
+                  size={17}
                   className="animate-spin"
                   aria-hidden="true"
                 />
               )}
-              {submitting ? "MEMPROSES..." : isRegister ? "REGISTER" : "LOGIN"}
+              {submitting ? "Memproses..." : isRegister ? "Register" : "Login"}
             </button>
-          </div>
 
-          <p className="mt-4 text-center text-[12px] text-black">
-            {isRegister ? "Sudah punya akun? " : "Belum punya akun? "}
-            <a
-              href={isRegister ? APP_ROUTES.login : APP_ROUTES.register}
-              aria-disabled={submitting || undefined}
-              onClick={(event) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                if (submitting) return;
-                setError({ message: "", fields: {} });
-                setSuccess("");
-                onNavigate(isRegister ? APP_ROUTES.login : APP_ROUTES.register);
-              }}
-              className="rounded-sm text-[#0000ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
-            >
-              {isRegister ? "LOGIN" : "REGISTER"}
-            </a>
-          </p>
-        </form>
+            <p className="mt-5 text-center text-sm text-stone-500">
+              {isRegister ? "Sudah punya akun? " : "Belum punya akun? "}
+              <a
+                href={isRegister ? APP_ROUTES.login : APP_ROUTES.register}
+                aria-disabled={submitting || undefined}
+                onClick={(event) => {
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  if (submitting) return;
+                  setError({ message: "", fields: {} });
+                  setSuccess("");
+                  onNavigate(isRegister ? APP_ROUTES.login : APP_ROUTES.register);
+                }}
+                className="rounded-sm font-semibold text-school-700 hover:text-school-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-500 focus-visible:ring-offset-2"
+              >
+                {isRegister ? "Login" : "Register"}
+              </a>
+            </p>
+          </form>
+        </div>
       </section>
       {forgotOpen && !isRegister && (
         <ForgotPasswordDialog
@@ -466,7 +453,7 @@ function RegistrationField({
   const id = `register-${name}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[13px] text-black">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <input
@@ -479,10 +466,10 @@ function RegistrationField({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="h-11 w-full rounded-md border border-transparent bg-[#eaeaea] px-3 text-sm text-slate-900 outline-none transition focus:border-[#009c87] focus:ring-2 focus:ring-[#59c0b4]/30"
+        className="field-input"
       />
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-red-700">
+        <p id={`${id}-error`} className="field-error">
           {error}
         </p>
       )}

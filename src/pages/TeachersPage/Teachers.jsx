@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  CircleUserRound,
   LoaderCircle,
   Pencil,
   Plus,
-  RefreshCw,
   Search,
   Trash2,
-  X,
+  UsersRound,
 } from "lucide-react";
 import { teachersApi, getTeacherError, TEACHER_STATUSES } from "../../services/teachers.js";
 import { getTeacherCard, normalizeTeachersList } from "./teacherData.js";
+import {
+  Avatar,
+  DialogHeader,
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  RequestError,
+  SearchInput,
+} from "../../components/ui.jsx";
 
 const initialList = {
   items: [],
@@ -99,113 +107,91 @@ export default function Teachers({ onTeacherCreated, canManage = false, currentU
   }
 
   return (
-    <section aria-labelledby="teachers-title" className="text-[#003D32]">
-      <header className="rounded-[24px] bg-white px-3 pb-5 pt-2 text-center shadow-[0_3px_5px_rgba(0,0,0,0.3),inset_0_4px_2px_rgba(0,0,0,0.4)] min-[380px]:pb-8 min-[380px]:pt-4">
-        <h1
-          id="teachers-title"
-          className="text-[26px] font-bold leading-tight min-[380px]:text-[32px] [text-shadow:2px_3px_4px_rgba(0,0,0,0.4)]"
-        >
-          Data Guru
-        </h1>
-        <p className="mt-1 text-[10px] leading-snug min-[380px]:text-[11px]">
-          Informasi tenaga pendidik
-          <br />
-          untuk mendukung pengelolaan kegiatan belajar mengajar
-        </p>
-      </header>
+    <section aria-labelledby="teachers-title">
+      <PageHeader
+        id="teachers-title"
+        eyebrow="Data Sekolah"
+        title="Data Guru"
+        description="Informasi tenaga pendidik untuk mendukung pengelolaan kegiatan belajar mengajar."
+        actions={canManage && (
+          <button
+            type="button"
+            aria-label="Tambah data guru"
+            onClick={() => {
+              setSuccess("");
+              setCreateOpen(true);
+            }}
+            className="btn btn-primary"
+          >
+            <Plus size={17} aria-hidden="true" />
+            Tambah Guru
+          </button>
+        )}
+      />
 
-      <div className="relative mx-3 -mt-4 rounded-t-[28px] rounded-b-lg border border-[#003D32] bg-[#005343] px-3 py-2 text-white min-[380px]:px-4 min-[380px]:py-3">
-        <h2 className="text-[12px] font-bold leading-tight min-[380px]:text-[14px]">
-          Daftar Guru
-        </h2>
-        <p className="text-[9px] leading-snug min-[380px]:text-[10px]">
-          Informasi seluruh tenaga pengajar
-        </p>
-        <form
-          role="search"
-          onSubmit={submitSearch}
-          className="relative mt-1 min-[380px]:mt-2"
-        >
-          <label htmlFor="teacher-search" className="sr-only">
-            Cari nama atau NIP guru
-          </label>
-          <Search
-            size={15}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1.5 text-[#003D32] min-[380px]:top-2.5"
-          />
-          <input
-            id="teacher-search"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            autoComplete="off"
-            placeholder="Cari nama atau NIP guru..."
-            aria-invalid={Boolean(visible.error?.fields.search)}
-            aria-describedby={
-              visible.error?.fields.search ? "teacher-search-error" : undefined
-            }
-            className="h-7 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-[#003D32] outline-none focus:ring-2 focus:ring-emerald-300 min-[380px]:h-9 min-[380px]:text-[12px]"
-          />
-        </form>
+      <form role="search" onSubmit={submitSearch} className="mb-4 md:max-w-md">
+        <label htmlFor="teacher-search" className="sr-only">
+          Cari nama atau NIP guru
+        </label>
+        <SearchInput
+          icon={Search}
+          id="teacher-search"
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          autoComplete="off"
+          placeholder="Cari nama atau NIP guru…"
+          aria-invalid={Boolean(visible.error?.fields.search)}
+          aria-describedby={
+            visible.error?.fields.search ? "teacher-search-error" : undefined
+          }
+        />
         {visible.error?.fields.search && (
-          <p id="teacher-search-error" className="mt-1 text-xs text-red-100">
+          <p id="teacher-search-error" className="field-error">
             {visible.error.fields.search}
           </p>
         )}
-        {canManage && <button
-          type="button"
-          aria-label="Tambah data guru"
-          onClick={() => {
-            setSuccess("");
-            setCreateOpen(true);
-          }}
-          className="mt-1 flex h-8 w-full items-center justify-center gap-1 rounded-lg border border-emerald-900 bg-white text-[11px] font-bold text-[#003D32] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 min-[380px]:mt-1.5 min-[380px]:h-9 min-[380px]:text-[12px]"
-        >
-          <Plus size={14} />
-          Data Guru
-        </button>}
-      </div>
+      </form>
 
-      <div className="mx-3 mt-2 min-[380px]:mt-3">
-        {success && (
-          <p
-            role="status"
-            className="mb-3 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-900"
-          >
-            {success}
-          </p>
-        )}
-        <div aria-busy={visible.loading}>
-          {visible.loading ? (
-            <p
-              role="status"
-              className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500"
-            >
-              <LoaderCircle size={15} className="animate-spin" />
-              Memuat data guru...
-            </p>
-          ) : visible.error ? (
+      {success && (
+        <p role="status" className="alert alert-success mb-4">
+          {success}
+        </p>
+      )}
+
+      <div className="panel overflow-hidden" aria-busy={visible.loading}>
+        <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
+          <h2 className="section-title">Daftar Guru</h2>
+          {!visible.loading && !visible.error && visible.lastPage > 1 && (
+            <span className="text-xs tabular-nums text-stone-500">
+              Halaman {visible.currentPage} / {visible.lastPage}
+            </span>
+          )}
+        </div>
+        {visible.loading ? (
+          <LoadingState label="Memuat data guru..." />
+        ) : visible.error ? (
+          <div className="p-4">
             <RequestError
               message={visible.error.message}
               onRetry={() => setRevision((previous) => previous + 1)}
             />
-          ) : visible.items.length === 0 ? (
-            <p
-              role="status"
-              className="py-8 text-center text-xs text-slate-500"
-            >
-              {filters.search
-                ? "Tidak ada guru yang cocok dengan pencarian."
-                : "Belum ada data guru."}
-            </p>
-          ) : (
-            <ul
-              aria-label="Daftar guru"
-              className="space-y-1 min-[380px]:space-y-1.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 xl:grid-cols-3"
-            >
+          </div>
+        ) : visible.items.length === 0 ? (
+          <EmptyState icon={UsersRound} title={filters.search ? "Tidak ada guru yang cocok dengan pencarian." : "Belum ada data guru."}>
+            {filters.search ? "Coba kata kunci lain, misalnya sebagian nama atau NIP." : canManage ? "Tambahkan guru pertama melalui tombol Tambah Guru." : null}
+          </EmptyState>
+        ) : (
+          <>
+            <div aria-hidden="true" className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_110px_80px] gap-4 border-b border-stone-100 bg-stone-50/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500 md:grid">
+              <span>Nama</span>
+              <span>Mata Pelajaran</span>
+              <span>Status</span>
+              <span />
+            </div>
+            <ul aria-label="Daftar guru" className="divide-y divide-stone-100">
               {visible.items.map((record, index) => (
-                <TeacherCard
+                <TeacherRow
                   key={`${record.id_guru ?? record.id ?? visible.currentPage}-${index}`}
                   record={record}
                   onEdit={canManage && (record.id_guru ?? record.id_user) != null ? () => {
@@ -215,45 +201,28 @@ export default function Teachers({ onTeacherCreated, canManage = false, currentU
                 />
               ))}
             </ul>
-          )}
-        </div>
-        {!visible.loading && !visible.error && visible.lastPage > 1 && (
-          <nav
-            aria-label="Halaman data guru"
-            className="mt-4 flex items-center justify-between gap-2 text-[11px]"
-          >
-            <button
-              type="button"
-              disabled={visible.currentPage <= 1}
-              onClick={() =>
-                setFilters((previous) => ({
-                  ...previous,
-                  page: visible.currentPage - 1,
-                }))
-              }
-              className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-            >
-              Sebelumnya
-            </button>
-            <span>
-              Halaman {visible.currentPage} / {visible.lastPage}
-            </span>
-            <button
-              type="button"
-              disabled={visible.currentPage >= visible.lastPage}
-              onClick={() =>
-                setFilters((previous) => ({
-                  ...previous,
-                  page: visible.currentPage + 1,
-                }))
-              }
-              className="rounded-md border border-emerald-900/30 px-2 py-2 disabled:opacity-40"
-            >
-              Berikutnya
-            </button>
-          </nav>
+          </>
         )}
       </div>
+      {!visible.loading && !visible.error && visible.lastPage > 1 && (
+        <Pagination
+          label="Halaman data guru"
+          page={visible.currentPage}
+          lastPage={visible.lastPage}
+          onPrevious={() =>
+            setFilters((previous) => ({
+              ...previous,
+              page: visible.currentPage - 1,
+            }))
+          }
+          onNext={() =>
+            setFilters((previous) => ({
+              ...previous,
+              page: visible.currentPage + 1,
+            }))
+          }
+        />
+      )}
       {canManage && createOpen && (
         <TeacherModal
           onClose={() => setCreateOpen(false)}
@@ -273,69 +242,43 @@ export default function Teachers({ onTeacherCreated, canManage = false, currentU
   );
 }
 
-function TeacherCard({ record, onEdit }) {
+/** Satu baris guru: HP bertumpuk, desktop berbentuk kolom tabel. */
+function TeacherRow({ record, onEdit }) {
   const teacher = getTeacherCard(record);
   return (
-    <li className="rounded-[10px] border border-[#003D32] bg-[#005343] px-3 py-1.5 text-white min-[380px]:py-2">
-      <div className="flex items-start gap-2">
-        <CircleUserRound
-          size={32}
-          fill="none"
-          stroke="#005343"
-          strokeWidth={1.75}
-          className="h-7 w-7 shrink-0 rounded-full bg-white min-[380px]:h-8 min-[380px]:w-8"
-          aria-hidden="true"
-        />
-        <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className="break-words text-[12px] font-bold leading-tight min-[380px]:text-[13px]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-stone-50/70 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_110px_80px] md:gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar name={teacher.name} tone={teacher.active ? "green" : "gray"} />
+        <div className="min-w-0">
+          <h3 className="break-words text-sm font-semibold leading-snug text-ink">
             {teacher.name}
           </h3>
-          <p className="break-all text-[9px] leading-snug min-[380px]:text-[10px]">
-            {teacher.identifierLabel}: {teacher.identifier}
+          <p className="text-[13px] text-stone-500">
+            <span className="break-all tabular-nums">{teacher.identifierLabel}: {teacher.identifier}</span>
+            <span className="block break-words md:hidden">{teacher.subject}</span>
           </p>
         </div>
-        <span
-          className={`mt-0.5 max-w-[80px] shrink-0 break-words rounded-full border border-[#003D32] px-2 text-center text-[9px] leading-tight min-[380px]:px-3 min-[380px]:text-[10px] ${teacher.active ? "bg-[#21cc3d] text-[#002d24]" : "bg-slate-200 text-slate-900"}`}
-        >
+      </div>
+      <p className="hidden min-w-0 break-words text-sm text-stone-700 md:block">{teacher.subject}</p>
+      <div className="flex flex-col items-end gap-1 md:contents">
+        <span className={`status-dot md:justify-self-start ${teacher.active ? "text-school-700" : "text-stone-400"}`}>
           {teacher.status}
         </span>
-      </div>
-      <div className="mt-1 flex items-center justify-between gap-2 border-t border-white/60 pt-1">
-        <p className="text-[9px] leading-tight min-[380px]:text-[10px]">
-          Mata Pelajaran: {teacher.subject}
-        </p>
-        {onEdit && (
+        {onEdit ? (
           <button
             type="button"
             aria-label={`Edit guru ${teacher.name}`}
             onClick={onEdit}
-            className="flex shrink-0 items-center gap-1 rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-[#003D32] hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="btn btn-ghost btn-sm -mr-2 md:justify-self-end"
           >
-            <Pencil size={11} aria-hidden="true" />
+            <Pencil size={14} aria-hidden="true" />
             Edit
           </button>
+        ) : (
+          <span className="hidden md:block" />
         )}
       </div>
     </li>
-  );
-}
-
-function RequestError({ message, onRetry }) {
-  return (
-    <div
-      role="alert"
-      className="mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
-    >
-      <p className="flex-1 leading-relaxed">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="flex shrink-0 items-center gap-1 rounded p-1 hover:bg-amber-100"
-      >
-        <RefreshCw size={13} />
-        Coba lagi
-      </button>
-    </div>
   );
 }
 
@@ -458,7 +401,7 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
+      className="dialog-backdrop animate-school-fade-in"
       onClick={(event) => {
         if (event.target === event.currentTarget && !pending.current) onClose();
       }}
@@ -469,39 +412,27 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
         aria-modal="true"
         aria-labelledby={`${prefix}-title`}
         tabIndex={-1}
-        className="max-h-[calc(100dvh-32px)] w-full max-w-[398px] overflow-y-auto rounded-2xl bg-white p-5 text-[#003D32] shadow-2xl"
+        className="dialog-panel"
       >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 id={`${prefix}-title`} className="text-xl font-bold">
-            {editing ? "Edit Data Guru" : "Tambah Data Guru"}
-          </h2>
-          <button
-            type="button"
-            aria-label={editing ? "Tutup form edit guru" : "Tutup form tambah guru"}
-            disabled={submitting}
-            onClick={onClose}
-            className="rounded-lg p-1 hover:bg-emerald-50 disabled:opacity-40"
-          >
-            <X size={22} />
-          </button>
-        </div>
-        {editing && (
-          <p className="-mt-3 mb-4 text-xs text-slate-600">
-            {isSelf
+        <DialogHeader
+          id={`${prefix}-title`}
+          title={editing ? "Edit Data Guru" : "Tambah Data Guru"}
+          description={editing
+            ? isSelf
               ? "Ini data guru milik akun Anda. Nama dan nomor kartu di akun ikut diperbarui."
               : hasAccount
                 ? "Guru ini sudah punya akun login. Nama dan nomor kartu di akun ikut diperbarui."
-                : "Guru ini belum punya akun login."}
-          </p>
-        )}
+                : "Guru ini belum punya akun login."
+            : undefined}
+          onClose={onClose}
+          closeLabel={editing ? "Tutup form edit guru" : "Tutup form tambah guru"}
+          closeDisabled={submitting}
+        />
         <form onSubmit={submit} aria-busy={submitting}>
           <fieldset disabled={submitting} className="space-y-4">
             {formFields.map(({ name, label, autoComplete, required }) => (
               <div key={name}>
-                <label
-                  htmlFor={`${prefix}-${name}`}
-                  className="mb-1 block text-xs font-semibold"
-                >
+                <label htmlFor={`${prefix}-${name}`} className="field-label">
                   {label}
                 </label>
                 <input
@@ -523,13 +454,10 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                       ? `${prefix}-${name}-error`
                       : undefined
                   }
-                  className="h-11 w-full rounded-lg border border-slate-300 px-3 text-base outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+                  className="field-input"
                 />
                 {error?.fields[name] && (
-                  <p
-                    id={`${prefix}-${name}-error`}
-                    className="mt-1 text-xs text-red-700"
-                  >
+                  <p id={`${prefix}-${name}-error`} className="field-error">
                     {error.fields[name]}
                   </p>
                 )}
@@ -537,7 +465,7 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
             ))}
             {editing && (
               <div>
-                <label htmlFor={`${prefix}-status`} className="mb-1 block text-xs font-semibold">
+                <label htmlFor={`${prefix}-status`} className="field-label">
                   Status
                 </label>
                 <select
@@ -546,19 +474,16 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                   value={values.status}
                   onChange={(event) => setValues((previous) => ({ ...previous, status: event.target.value }))}
                   aria-invalid={Boolean(error?.fields.status)}
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+                  className="field-input"
                 >
                   {TEACHER_STATUSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
-                {error?.fields.status && <p className="mt-1 text-xs text-red-700">{error.fields.status}</p>}
+                {error?.fields.status && <p className="field-error">{error.fields.status}</p>}
               </div>
             )}
           </fieldset>
           {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-800"
-            >
+            <p role="alert" className="alert alert-error mt-4">
               {error.message}
             </p>
           )}
@@ -566,12 +491,12 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
             <div
               role="alertdialog"
               aria-labelledby={`${prefix}-delete-title`}
-              className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-red-900"
+              className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
             >
               <p id={`${prefix}-delete-title`} className="text-sm font-semibold">
                 Hapus guru "{fieldText(record?.nama)}"?
               </p>
-              <p className="mt-1 text-xs">
+              <p className="mt-1 text-[13px] leading-relaxed">
                 Akun login guru ini (jika ada) ikut dihapus. Kelas, jadwal, dan ekstrakurikuler yang
                 memakai guru ini tetap ada, tetapi wali kelas/guru/pembinanya menjadi kosong.
               </p>
@@ -580,7 +505,7 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                   type="button"
                   disabled={submitting}
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-lg border border-red-900/30 bg-white px-4 py-2 text-sm disabled:opacity-50"
+                  className="btn btn-secondary btn-sm"
                 >
                   Tidak
                 </button>
@@ -588,15 +513,15 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                   type="button"
                   disabled={submitting}
                   onClick={remove}
-                  className="flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm text-white hover:bg-red-800 disabled:opacity-50"
+                  className="btn btn-danger btn-sm"
                 >
-                  {submitting && <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />}
+                  {submitting && <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />}
                   {submitting ? "Menghapus..." : "Ya, hapus"}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="mt-5 flex items-center justify-end gap-2">
+            <div className="mt-6 flex items-center justify-end gap-2 border-t border-stone-100 pt-4">
               {editing && !isSelf && (
                 <button
                   type="button"
@@ -605,7 +530,7 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                     setError(null);
                     setConfirmDelete(true);
                   }}
-                  className="mr-auto flex items-center gap-1 rounded-lg border border-red-700 px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  className="btn btn-danger-outline mr-auto px-3"
                 >
                   <Trash2 size={15} aria-hidden="true" />
                   Hapus
@@ -615,17 +540,17 @@ function TeacherModal({ record = null, isSelf = false, onClose, onSaved, onDelet
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="rounded-lg border border-emerald-900/30 px-4 py-2 text-sm disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 rounded-lg bg-[#005343] px-4 py-2 text-sm text-white hover:bg-[#003D32] disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {submitting && (
-                  <LoaderCircle size={15} className="animate-spin" />
+                  <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
                 )}
                 {submitting ? "Menyimpan..." : editing ? "Simpan perubahan" : "Simpan guru"}
               </button>

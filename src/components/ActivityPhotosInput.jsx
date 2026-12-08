@@ -36,27 +36,27 @@ export default function ActivityPhotosInput({ id, files, existingPhotos, removed
   }
   return <div>
     {/* Foto biasa untuk carousel: .webp/.jpg/.jpeg, 1200 x 600 px (2:1), target 150–300 KB. */}
-    <p id={`${id}-hint`} className="mb-2 text-xs leading-relaxed text-slate-500">{PHOTO_HINT}</p>
+    <p id={`${id}-hint`} className="mb-2 text-xs leading-relaxed text-stone-500">{PHOTO_HINT}</p>
     <input ref={input} id={id} name="foto[]" type="file" multiple accept="image/webp,image/jpeg,.webp,.jpg,.jpeg" disabled={disabled} onChange={select}
       aria-invalid={Boolean(selectionError || error)} aria-describedby={`${id}-hint${selectionError || error ? ` ${id}-error` : ""}`}
-      className="block w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#003D32] disabled:opacity-50" />
+      className="block w-full min-w-0 cursor-pointer rounded-lg border border-dashed border-stone-300 bg-stone-50 p-3 text-[13px] text-stone-600 transition hover:border-school-400 hover:bg-school-50/50 focus:border-school-600 focus:outline-none focus:ring-[3px] focus:ring-school-600/15 aria-[invalid=true]:border-red-400 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-[13px] file:font-semibold file:text-ink disabled:cursor-not-allowed disabled:opacity-50" />
     {(selectionError || error) && <div className="mt-2">
-      <p id={`${id}-error`} role="alert" className="text-xs text-red-700">{selectionError || error}</p>
-      {selectionError && <button type="button" disabled={disabled} onClick={() => change(files)} className="mt-1 text-xs font-semibold underline">Batalkan pilihan yang tidak valid</button>}
+      <p id={`${id}-error`} role="alert" className="text-xs font-medium text-red-700">{selectionError || error}</p>
+      {selectionError && <button type="button" disabled={disabled} onClick={() => change(files)} className="btn btn-ghost btn-sm mt-1 -ml-3">Batalkan pilihan yang tidak valid</button>}
     </div>}
     <div aria-label="Preview foto kegiatan" className="mt-3 grid grid-cols-2 gap-2">
-      {keptPhotos.map((photo, index) => <div key={`${photo.id}-${photo.url}`} className="relative overflow-hidden rounded-lg border border-emerald-900/20 bg-emerald-50">
+      {keptPhotos.map((photo, index) => <div key={`${photo.id}-${photo.url}`} className="relative overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
         <img src={photo.url} alt={photo.caption || `Foto tersimpan ${index + 1}`} className="aspect-[2/1] w-full object-cover" />
-        {photo.id && <button type="button" aria-label={`Hapus foto tersimpan ${index + 1}`} disabled={disabled} onClick={() => change(files, [...removedIds, photo.id])} className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white disabled:opacity-40"><X size={14} /></button>}
+        {photo.id && <button type="button" aria-label={`Hapus foto tersimpan ${index + 1}`} disabled={disabled} onClick={() => change(files, [...removedIds, photo.id])} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink/70 text-white transition hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40"><X size={14} /></button>}
       </div>)}
-      {previews.map((preview, index) => <div key={preview.url} className="relative overflow-hidden rounded-lg border border-emerald-900/20 bg-emerald-50">
+      {previews.map((preview, index) => <div key={preview.url} className="relative overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
         <img src={preview.url} alt={`Preview ${preview.file.name}`} className="aspect-[2/1] w-full object-cover" />
-        <button type="button" aria-label={`Hapus pilihan foto ${index + 1}`} disabled={disabled} onClick={() => change(files.filter((file, position) => position !== index))} className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white disabled:opacity-40"><X size={14} /></button>
-        <p className="truncate px-2 py-1 text-[10px]">{preview.file.name}</p>
+        <button type="button" aria-label={`Hapus pilihan foto ${index + 1}`} disabled={disabled} onClick={() => change(files.filter((file, position) => position !== index))} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink/70 text-white transition hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40"><X size={14} /></button>
+        <p className="truncate bg-white px-2 py-1 text-[11px] text-stone-500">{preview.file.name}</p>
       </div>)}
     </div>
-    {!keptPhotos.length && !files.length && <p className="mt-2 flex items-center gap-1 text-xs text-slate-500"><ImagePlus size={15} aria-hidden="true" />Foto yang ditambahkan akan tampil di carousel.</p>}
-    {removedIds.length > 0 && <button type="button" disabled={disabled || existingPhotos.length + files.length > MAX_ACTIVITY_PHOTOS} onClick={() => change(files, [])} className="mt-2 flex items-center gap-1 text-xs font-semibold disabled:opacity-40"><RotateCcw size={13} aria-hidden="true" />Batalkan penghapusan foto</button>}
-    <p className="mt-2 text-[11px] text-slate-500">{keptPhotos.length + files.length}/{MAX_ACTIVITY_PHOTOS} foto. Perubahan foto disimpan setelah menekan Simpan.</p>
+    {!keptPhotos.length && !files.length && <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-500"><ImagePlus size={15} aria-hidden="true" />Foto yang ditambahkan akan tampil di carousel.</p>}
+    {removedIds.length > 0 && <button type="button" disabled={disabled || existingPhotos.length + files.length > MAX_ACTIVITY_PHOTOS} onClick={() => change(files, [])} className="btn btn-ghost btn-sm mt-2 -ml-3"><RotateCcw size={13} aria-hidden="true" />Batalkan penghapusan foto</button>}
+    <p className="mt-2 text-xs tabular-nums text-stone-500">{keptPhotos.length + files.length}/{MAX_ACTIVITY_PHOTOS} foto. Perubahan foto disimpan setelah menekan Simpan.</p>
   </div>;
 }
